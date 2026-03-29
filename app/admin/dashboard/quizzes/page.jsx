@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "../../../../@/components/ui/card";
-import { Button } from "../../../../@/components/ui/button";
-import { Input } from "../../../../@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Search, Loader2, Trash2, Calendar } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "../../../../@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,7 +16,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle
-} from "../../../../@/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
 
 export default function QuizzesManagement() {
   const [quizzes, setQuizzes] = useState([]);

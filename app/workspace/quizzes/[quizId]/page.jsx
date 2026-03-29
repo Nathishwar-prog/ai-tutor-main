@@ -10,11 +10,11 @@ import {
     CardHeader, 
     CardTitle, 
     CardDescription 
-} from "../../../../@/components/ui/card";
-import { Button } from "../../../../@/components/ui/button";
-import { Badge } from "../../../../@/components/ui/badge";
-import { Skeleton } from "../../../../@/components/ui/skeleton";
-import { QuizRenderer } from "../../../../@/components/quiz/QuizRenderer";
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { QuizRenderer } from "@/components/quiz/QuizRenderer";
 import { 
     ChevronLeft, 
     Trash2, 

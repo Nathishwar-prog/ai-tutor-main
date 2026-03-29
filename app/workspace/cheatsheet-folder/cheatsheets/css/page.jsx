@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { Button } from '../../../../../@/components/ui/button'; // Adjust path as needed
+import { Button } from '@/components/ui/button'; // Adjust path as needed
  // Adjust path as needed
 
 // --- Your Reusable Components ---

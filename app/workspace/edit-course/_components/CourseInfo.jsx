@@ -2,7 +2,7 @@
 import { Book, Clock, PlayCircle, Settings, TrendingUp, Sparkles, Eye } from "lucide-react";
 import React, { useState, useRef, useCallback } from "react";
 import Image from "next/image";
-import { Button } from "../../../../@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -15,8 +15,8 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "../../../../@/components/ui/dialog";
-import { invalidateDashboard } from "../../../../@/lib/dashboardEvents";
+} from "@/components/ui/dialog";
+import { invalidateDashboard } from "@/lib/dashboardEvents";
 
 function CourseInfo({ course, viewCourse }) {
     const courseLayout = course?.courseJson?.course;

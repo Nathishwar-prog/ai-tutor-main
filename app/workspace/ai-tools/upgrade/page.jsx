@@ -1,8 +1,8 @@
 "use client";
 
 import React from 'react';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../../../../@/components/ui/card"; // Adjust path as needed
-import { Button } from "../../../../@/components/ui/button"; // Adjust path as needed
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"; // Adjust path as needed
+import { Button } from "@/components/ui/button"; // Adjust path as needed
 import { Sparkles, ArrowRight, CheckCircle } from "lucide-react";
 
 /**

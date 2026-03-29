@@ -1,20 +1,20 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "../../../../@/components/ui/card";
-import { Button } from "../../../../@/components/ui/button";
-import { Input } from "../../../../@/components/ui/input";
-import { Label } from "../../../../@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Search, Loader2, Trash2, Edit, Eye, Users } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "../../../../@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle
-} from "../../../../@/components/ui/dialog";
+} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,14 +24,14 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle
-} from "../../../../@/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue
-} from "../../../../@/components/ui/select";
+} from "@/components/ui/select";
 
 export default function CoursesManagement() {
   const [courses, setCourses] = useState([]);

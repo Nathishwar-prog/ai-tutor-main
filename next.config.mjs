@@ -13,6 +13,24 @@ const nextConfig = {
                 hostname: 'placehold.co',
                 port: '',
                 pathname: '/**'
+            },
+            {
+                protocol: 'https',
+                hostname: 'source.unsplash.com',
+                port: '',
+                pathname: '/**'
+            },
+            {
+                protocol: 'https',
+                hostname: 'images.unsplash.com',
+                port: '',
+                pathname: '/**'
+            },
+            {
+                protocol: 'https',
+                hostname: 'aigurulab.tech',
+                port: '',
+                pathname: '/**'
             }
         ]
     },

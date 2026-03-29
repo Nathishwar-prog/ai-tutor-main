@@ -15,7 +15,7 @@ import {
   Shield,
   BarChart3
 } from "lucide-react";
-import { Button } from "../../../../@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 export default function AdminLayoutClient({ children, admin }) {

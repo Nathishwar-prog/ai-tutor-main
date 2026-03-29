@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "../../../../@/components/ui/card";
-import { Button } from "../../../../@/components/ui/button";
-import { Input } from "../../../../@/components/ui/input";
-import { Label } from "../../../../@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Search,
   Loader2,
@@ -22,7 +22,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle
-} from "../../../../@/components/ui/dialog";
+} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,8 +32,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle
-} from "../../../../@/components/ui/alert-dialog";
-import { Badge } from "../../../../@/components/ui/badge";
+} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
 
 export default function UsersManagement() {
   const [users, setUsers] = useState([]);
