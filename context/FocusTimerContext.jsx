@@ -20,6 +20,20 @@ export function FocusTimerProvider({ children }) {
   const intervalRef = useRef(null);
   const startTimeRef = useRef(null);
 
+  const recorded = useRef(null);
+  useEffect(() => {
+    if (!showAlert || alertType !== "focus_complete" || !startTimeRef.current) return;
+    const entityId = String(startTimeRef.current);
+    if (recorded.current === entityId) return;
+    recorded.current = entityId;
+    fetch("/api/activity", {
+      method:"POST", headers:{"Content-Type":"application/json"}, keepalive:true,
+      body:JSON.stringify({actionType:"focus_complete",entityId})
+    }).then(response => {
+      if (response.ok) window.dispatchEvent(new Event("learning-update"));
+    }).catch(() => {});
+  }, [showAlert,alertType]);
+
   // Load persisted state on mount
   useEffect(() => {
     const savedState = localStorage.getItem(STORAGE_KEY);
@@ -29,7 +43,7 @@ export function FocusTimerProvider({ children }) {
         const now = Date.now();
         
         if (state.isRunning && state.startTime) {
-          const elapsed = Math.floor((now - state.startTime) / 1000);
+          const elapsed = Math.floor((now - (state.savedAt || state.startTime)) / 1000);
           const newRemaining = Math.max(0, state.remainingTime - elapsed);
           
           if (newRemaining > 0) {
@@ -45,7 +59,8 @@ export function FocusTimerProvider({ children }) {
             if (state.sessionType === "focus") {
               setShowAlert(true);
               setAlertType("focus_complete");
-              setIsFocusActive(true);
+              startTimeRef.current = state.startTime;
+              setIsFocusActive(false);
               setSessionType("focus");
               setRemainingTime(0);
             } else {
@@ -55,7 +70,7 @@ export function FocusTimerProvider({ children }) {
               setSessionType("focus");
               setRemainingTime(FOCUS_DURATION);
             }
-            setSessionsCompleted(state.sessionsCompleted || 0);
+            setSessionsCompleted((state.sessionsCompleted || 0) + (state.sessionType === "focus" ? 1 : 0));
           }
         } else {
           setSessionsCompleted(state.sessionsCompleted || 0);
@@ -147,6 +162,7 @@ export function FocusTimerProvider({ children }) {
   }, []);
 
   const pauseFocus = useCallback(() => {
+    setIsOnBreak(false);
     setIsFocusActive(false);
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
@@ -154,9 +170,10 @@ export function FocusTimerProvider({ children }) {
   }, []);
 
   const resumeFocus = useCallback(() => {
-    setIsFocusActive(true);
+    setIsOnBreak(sessionType === "break");
+    setIsFocusActive(sessionType === "focus");
     startTimeRef.current = Date.now();
-  }, []);
+  }, [sessionType]);
 
   const startBreak = useCallback(() => {
     setIsFocusActive(false);

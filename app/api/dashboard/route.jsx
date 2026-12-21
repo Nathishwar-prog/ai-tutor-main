@@ -1,6 +1,7 @@
+import { courseProgress } from "../../../lib/learning/progress.mjs";
 import { coursesTable, enrollCourseTable, quizzesTable, achievementsTable, usersTable, userActivityTable } from "../../../config/schema";
 import { db } from "../../../config/db";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/session";
 import { desc, eq, sql, getTableColumns } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
@@ -13,17 +14,8 @@ function calculateCourseProgress(course, enrollData) {
     return { progress: 0, completedChapters: 0, totalChapters: 0 };
   }
 
-  const courseContent = course.courseContent;
-  const totalChapters = Array.isArray(courseContent) ? courseContent.length : (course.noOfChapters || 0);
-  const completedChapters = Array.isArray(enrollData.completedChapters) 
-    ? enrollData.completedChapters.length 
-    : 0;
-
-  const progress = totalChapters > 0
-    ? Math.min(100, Math.round((completedChapters / totalChapters) * 100))
-    : 0;
-
-  return { progress, completedChapters, totalChapters };
+  const {done, total, percent} = courseProgress(course,enrollData);
+  return {progress:percent, completedChapters:done.size, totalChapters:total};
 }
 
 function createEmptyDashboard(userEmail) {
@@ -78,14 +70,14 @@ export async function GET(req) {
   try {
     const user = await currentUser();
 
-    if (!user?.primaryEmailAddress?.emailAddress) {
+    if (!user?.ownerEmail) {
       return NextResponse.json(
         { success: false, error: "User not authenticated", data: createEmptyDashboard("") },
         { status: 401 }
       );
     }
 
-    userEmail = user.primaryEmailAddress.emailAddress;
+    userEmail = user.ownerEmail;
 
     let enrolledCourses = [];
     try {
@@ -94,8 +86,7 @@ export async function GET(req) {
         .from(coursesTable)
         .innerJoin(enrollCourseTable, eq(coursesTable.cid, enrollCourseTable.cid))
         .where(eq(enrollCourseTable.userEmail, userEmail))
-        .orderBy(desc(enrollCourseTable.lastActivityAt))
-        .limit(50);
+        .orderBy(desc(enrollCourseTable.lastActivityAt));
     } catch (err) {
       console.error("[Dashboard] Enrolled courses query failed:", err.message);
       enrolledCourses = [];
@@ -111,8 +102,7 @@ export async function GET(req) {
         })
         .from(coursesTable)
         .where(eq(coursesTable.userEmail, userEmail))
-        .orderBy(desc(coursesTable.id))
-        .limit(100);
+        .orderBy(desc(coursesTable.id));
     } catch (err) {
       console.error("[Dashboard] User courses query failed:", err.message);
       userCourses = [];
@@ -227,7 +217,12 @@ export async function GET(req) {
 
     const dashboardData = {
       courses: {
-        enrolled: enrolledCourses || [],
+        enrolled: enrolledCourses.map(({courses,enrollCourse})=>({
+          enrollCourse,
+          courses:{...courses,courseContent:Array.isArray(courses.courseContent)
+            ? courses.courseContent.map(chapter=>({chapterName:chapter?.chapterName,title:chapter?.title,topic:chapter?.topic}))
+            : []}
+        })),
         created: userCourses || [],
         totalEnrolled: (enrolledCourses || []).length,
         totalCreated: (userCourses || []).length
@@ -248,7 +243,7 @@ export async function GET(req) {
       achievements: achievements || [],
       recentActivity: formattedActivities,
       user: {
-        email: userEmail,
+        email: user.email,
         isOnboarded: userDbResult[0]?.isOnboarded ?? false
       },
       focusState: {}

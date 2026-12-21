@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useUser } from "@clerk/nextjs";
+import { useIdentity } from "@/components/account";
 import axios from "axios";
 import { 
     Card, 
@@ -32,7 +32,7 @@ import { toast } from "sonner";
 function QuizViewPage() {
     const { quizId } = useParams();
     const router = useRouter();
-    const { user } = useUser();
+    const { user } = useIdentity();
     const [quiz, setQuiz] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isDeleting, setIsDeleting] = useState(false);

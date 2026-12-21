@@ -18,7 +18,7 @@ import {
   Sparkles,
   ArrowRight
 } from "lucide-react";
-import { useUser } from "@clerk/nextjs";
+import { useIdentity } from "@/components/account";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import axios from "axios";
@@ -32,7 +32,7 @@ function Quizzes() {
     const [error, setError] = useState(null);
     const [deletingQuizId, setDeletingQuizId] = useState(null);
     const [currentUserId, setCurrentUserId] = useState(null);
-    const { user } = useUser();
+    const { user } = useIdentity();
     const router = useRouter();
 
     useEffect(() => {

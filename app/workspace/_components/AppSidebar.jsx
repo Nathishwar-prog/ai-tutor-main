@@ -67,7 +67,7 @@ function AppSidebar(){
     return (
         <Sidebar>
           <SidebarHeader className={'p-4'}>
-            <Image src={'/logo.svg'} alt='logo' width={60} height={80}/>
+            <Image src={'/knowgrow.svg'} alt='KnowGrow' width={48} height={48}/>
           </SidebarHeader>
           <SidebarContent>
               <SidebarGroup> 

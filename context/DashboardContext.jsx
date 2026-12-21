@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from "react";
-import { useUser } from "@clerk/nextjs";
+import { useIdentity } from "@/components/account";
 import { setDashboardInvalidator } from "../@/lib/dashboardEvents";
 
 const DashboardContext = createContext(null);
@@ -12,7 +12,7 @@ let globalFetchPromise = null;
 let globalFetchTimestamp = 0;
 
 export function DashboardProvider({ children }) {
-  const { user, isLoaded: isUserLoaded } = useUser();
+  const { user, isLoaded: isUserLoaded } = useIdentity();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

@@ -5,7 +5,7 @@ import { Input } from "../../../@/components/ui/input";
 import { Button } from "../../../@/components/ui/button";
 import { Badge } from "../../../@/components/ui/badge";
 import { Search, Loader2, AlertCircle, RefreshCw, Compass, Sparkles } from "lucide-react";
-import { useUser } from "@clerk/nextjs";
+import { useIdentity } from "@/components/account";
 import axios from "axios";
 import CourseCard from "../_components/CourseCard";
 import { Skeleton } from "../../../@/components/ui/skeleton";
@@ -17,7 +17,7 @@ function Explore() {
     const [isLoading, setIsLoading] = useState(false);
     const [isSearching, setIsSearching] = useState(false);
     const [error, setError] = useState(null);
-    const { user } = useUser();
+    const { user } = useIdentity();
 
     useEffect(() => {
         if (user) {

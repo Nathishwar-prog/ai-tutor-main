@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateContent } from "../../../@/lib/generateContent";
 import { validateAIResponse, QuizSchema } from "../../../@/lib/ai-validator";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/session";
 
 const rateLimitMap = new Map();
 const RATE_LIMIT_WINDOW_MS = 30000;

@@ -7,11 +7,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "../../../@/components/ui/accordion";
+import { courseProgress } from "../../../lib/learning/progress.mjs";
 import { SelectedChapterIndexContext } from "../../../context/SelectedChapterIndexContext";
 import { getDisplayTitle, sanitizeSubTopic } from "../../../@/lib/titleSanitizer";
 import { CheckCircle2, Circle, BookOpen, Layers } from "lucide-react";
 
 function getChapterSubTopics(chapter) {
+  if (Array.isArray(chapter?.courseData?.topics) && chapter.courseData.topics.length) return chapter.courseData.topics;
   if (chapter?.subTopics && Array.isArray(chapter.subTopics) && chapter.subTopics.length > 0) {
     return chapter.subTopics;
   }
@@ -30,7 +32,8 @@ function ChapterListSidebar({ courseInfo }) {
   const { selectedChapterIndex, setSelectedChapterIndex } = useContext(
     SelectedChapterIndexContext
   );
-  let completedChapter = enrollCourse?.completedChapters ?? [];
+  const {done,percent:progressPercent} = courseProgress(courseInfo.courses,enrollCourse);
+  const completedChapter = [...done];
 
   const chaptersWithData = useMemo(() => {
     if (!courseContent || !Array.isArray(courseContent)) return [];
@@ -42,7 +45,7 @@ function ChapterListSidebar({ courseInfo }) {
           ...chapter,
           uniqueKey: chapter?.chapterId || `chapter-${index}`,
           displayIndex: orderIndex,
-          normalizedTitle: getDisplayTitle(chapter, index),
+          normalizedTitle: chapter?.chapterName || chapter?.courseData?.chapterName || getDisplayTitle(chapter,index),
           chapterSubTopics: getChapterSubTopics(chapter),
           originalIndex: index
         };
@@ -50,11 +53,7 @@ function ChapterListSidebar({ courseInfo }) {
       .sort((a, b) => a.displayIndex - b.displayIndex);
   }, [courseContent]);
 
-  const progressPercent = useMemo(() => {
-    const total = chaptersWithData.length;
-    if (total === 0) return 0;
-    return Math.round((completedChapter.length / total) * 100);
-  }, [chaptersWithData.length, completedChapter.length]);
+
 
   return (
     <div className="flex flex-col h-full bg-card/40">
@@ -69,7 +68,7 @@ function ChapterListSidebar({ courseInfo }) {
             {progressPercent}%
           </span>
         </div>
-        <div className="h-1.5 w-full bg-secondary rounded-full overflow-hidden">
+        <div role="progressbar" aria-label="Course completion" aria-valuenow={progressPercent} className="h-1.5 w-full bg-secondary rounded-full overflow-hidden">
           <div
             className="h-full bg-primary transition-all duration-500 rounded-full"
             style={{ width: `${progressPercent}%` }}
@@ -103,7 +102,7 @@ function ChapterListSidebar({ courseInfo }) {
                   }`}
                 >
                   <AccordionTrigger
-                    className="px-3 py-2.5 hover:no-underline text-xs"
+                    aria-current={isSelected ? "step" : undefined} className="px-3 py-3 hover:no-underline text-sm"
                     onClick={() => setSelectedChapterIndex(originalIndex)}
                   >
                     <div className="flex items-center gap-2.5 min-w-0 pr-2">
@@ -121,7 +120,7 @@ function ChapterListSidebar({ courseInfo }) {
                         </div>
                       )}
                       <span
-                        className={`font-medium truncate text-left ${
+                        className={`font-medium [overflow-wrap:anywhere] text-left ${
                           isSelected ? "text-primary font-semibold" : "text-foreground"
                         }`}
                       >
@@ -145,10 +144,10 @@ function ChapterListSidebar({ courseInfo }) {
                           return (
                             <button key={`${uniqueKey}-topic-${topicIndex}`}
                               onClick={() => setSelectedChapterIndex(originalIndex, topicIndex)}
-                              className="text-xs text-muted-foreground hover:text-foreground py-1 px-2 rounded-md hover:bg-muted/40 transition-colors cursor-pointer flex items-center gap-2"
+                              className="w-full text-sm text-muted-foreground hover:text-foreground py-2 px-2 rounded-md hover:bg-muted/40 transition-colors cursor-pointer flex items-center gap-2"
                             >
                               <span className="h-1 w-1 rounded-full bg-border flex-shrink-0" />
-                              <span className="truncate">{topicText}</span>
+                              <span className="text-left [overflow-wrap:anywhere]">{topicText}</span>
                             </button>
                           );
                         })

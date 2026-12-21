@@ -1,17 +1,17 @@
-import { currentUser } from '@clerk/nextjs/server';
+import { currentUser } from '@/lib/session';
 
 const AI_BRAIN_BASE_URL = process.env.AI_BRAIN_BASE_URL || '';
 const AI_BRAIN_SERVICE_KEY = process.env.AI_BRAIN_SERVICE_KEY;
 const RESOLVE_TIMEOUT = 10000;
 
-interface ClerkIdentity {
-  clerkUserId: string;
+interface AccountIdentity {
+  accountId: string;
   userEmail: string;
 }
 
 interface AIUserMapping {
   aiUserId: string;
-  clerkUserId: string;
+  accountId: string;
   email: string;
 }
 
@@ -22,7 +22,7 @@ interface ResolveUserResponse {
 }
 
 // ============================================================================
-// SESSION CACHE: Stores resolved aiUserId per clerkUserId for the session
+// SESSION CACHE: Stores resolved aiUserId per accountId for the session
 // This prevents repeated calls to /api/resolve-user
 // ============================================================================
 const sessionCache = new Map<string, string>();
@@ -68,18 +68,18 @@ function tripCircuit(error: string): void {
 }
 
 // ============================================================================
-// CLERK IDENTITY: Get current user from Clerk (no external calls)
+// ACCOUNT IDENTITY: Get current user from session (no external calls)
 // ============================================================================
-export async function getClerkIdentity(): Promise<ClerkIdentity | null> {
+export async function getAccountIdentity(): Promise<AccountIdentity | null> {
   try {
     const user = await currentUser();
     if (!user) return null;
 
-    const email = user.emailAddresses[0]?.emailAddress;
+    const email = user.ownerEmail;
     if (!email) return null;
 
     return {
-      clerkUserId: user.id,
+      accountId: user.id,
       userEmail: email,
     };
   } catch {
@@ -91,7 +91,7 @@ export async function getClerkIdentity(): Promise<ClerkIdentity | null> {
 // RESOLVE USER: Single call to AI Brain - NO RETRIES
 // ============================================================================
 async function callResolveUser(
-  clerkUserId: string,
+  accountId: string,
   userEmail: string
 ): Promise<ResolveUserResponse> {
   if (!AI_BRAIN_BASE_URL) {
@@ -113,7 +113,7 @@ async function callResolveUser(
         Accept: 'application/json',
         'x-ai-brain-key': AI_BRAIN_SERVICE_KEY,
       },
-      body: JSON.stringify({ clerkUserId, email: userEmail }),
+      body: JSON.stringify({ accountId, email: userEmail }),
       signal: controller.signal,
     });
 
@@ -137,11 +137,11 @@ async function callResolveUser(
 // MAIN RESOLVER: Called ONCE per session, cached thereafter
 // ============================================================================
 export async function resolveAIUserId(): Promise<string | null> {
-  const identity = await getClerkIdentity();
+  const identity = await getAccountIdentity();
   if (!identity) return null;
 
   // Check session cache FIRST
-  const cached = sessionCache.get(identity.clerkUserId);
+  const cached = sessionCache.get(identity.accountId);
   if (cached) {
     return cached;
   }
@@ -152,11 +152,11 @@ export async function resolveAIUserId(): Promise<string | null> {
   }
 
   // Single attempt - NO RETRIES
-  const result = await callResolveUser(identity.clerkUserId, identity.userEmail);
+  const result = await callResolveUser(identity.accountId, identity.userEmail);
 
   if (result.success && result.aiUserId) {
     // Cache the successful result
-    sessionCache.set(identity.clerkUserId, result.aiUserId);
+    sessionCache.set(identity.accountId, result.aiUserId);
     return result.aiUserId;
   }
 
@@ -187,9 +187,9 @@ export async function withAIUser<T>(
 // ============================================================================
 // CACHE MANAGEMENT: For testing/debugging only
 // ============================================================================
-export function clearUserCache(clerkUserId?: string): void {
-  if (clerkUserId) {
-    sessionCache.delete(clerkUserId);
+export function clearUserCache(accountId?: string): void {
+  if (accountId) {
+    sessionCache.delete(accountId);
   } else {
     sessionCache.clear();
   }
@@ -206,7 +206,7 @@ export function getCircuitState(): Readonly<CircuitState> {
 }
 
 export const userIdentityResolver = {
-  getClerkIdentity,
+  getAccountIdentity,
   resolveAIUserId,
   resolveAIUserIdOrThrow,
   withAIUser,

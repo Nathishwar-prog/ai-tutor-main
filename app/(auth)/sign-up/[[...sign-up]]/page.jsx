@@ -1,9 +1,5 @@
-import { SignUp } from '@clerk/nextjs'
+import AccessForm from "@/components/access-form";
 
 export default function Page() {
-  return (
-        <div className='flex justify-center items-center h-screen'>
-            <SignUp fallbackRedirectUrl="/" forceRedirectUrl="/" />
-        </div>
-  )
+  return <AccessForm signup />;
 }

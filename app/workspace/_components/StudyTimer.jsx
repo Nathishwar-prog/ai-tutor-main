@@ -5,6 +5,7 @@ import { Play, Pause, RotateCcw, Coffee, Zap, Sparkles } from "lucide-react";
 import { Card, CardContent } from "../../../@/components/ui/card";
 import { Button } from "../../../@/components/ui/button";
 import { cn } from "../../../@/lib/utils";
+import { useLearning } from "../../../context/LearningContext";
 import { useFocusTimer } from "../../../context/FocusTimerContext";
 
 const StudyTimer = ({ className }) => {
@@ -13,7 +14,7 @@ const StudyTimer = ({ className }) => {
     isOnBreak,
     remainingTime,
     sessionType,
-    sessionsCompleted,
+    sessionsCompleted: localCount,
     startFocus,
     pauseFocus,
     resumeFocus,
@@ -23,6 +24,8 @@ const StudyTimer = ({ className }) => {
     BREAK_DURATION
   } = useFocusTimer();
 
+  const {feed} = useLearning();
+  const sessionsCompleted = feed?.focusToday ?? localCount;
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -34,11 +37,9 @@ const StudyTimer = ({ className }) => {
 
   const handleToggle = () => {
     if (isRunning) {
-      if (sessionType === "focus") {
-        pauseFocus();
-      }
+      pauseFocus();
     } else {
-      if (sessionType === "focus" && remainingTime < FOCUS_DURATION && remainingTime > 0) {
+      if (remainingTime < initialTime && remainingTime > 0) {
         resumeFocus();
       } else {
         startFocus();
@@ -88,7 +89,7 @@ const StudyTimer = ({ className }) => {
         </div>
 
         {/* Circular Countdown Display */}
-        <div className="flex items-center justify-center gap-6 my-2">
+        <div className="flex flex-wrap items-center justify-center gap-4 my-2">
           <div className="relative w-32 h-32 flex items-center justify-center">
             <svg className="w-full h-full transform -rotate-90">
               <circle

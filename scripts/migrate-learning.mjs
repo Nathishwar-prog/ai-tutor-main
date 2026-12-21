@@ -1,0 +1,10 @@
+import { readFile } from "node:fs/promises";
+import { neon } from "@neondatabase/serverless";
+import "dotenv/config";
+const sql = neon(process.env.DATABASE_URL);
+const source = await readFile(new URL("../drizzle/0003_learning.sql", import.meta.url), "utf8");
+await sql.transaction(source.split(";").filter(s => s.trim()).map(s => sql.query(s)));
+await sql.query("SELECT user_id,activity_until,award_until,seen,revision FROM learning_reads LIMIT 0");
+const indexes = await sql.query("SELECT indexname FROM pg_indexes WHERE schemaname='public' AND indexname IN ('activity_inbox','achievement_inbox')");
+if (indexes.length !== 2) throw new Error("Missing inbox indexes");
+console.log("Verified learning_reads and both inbox indexes.");

@@ -1,90 +1,40 @@
-import { coursesTable, enrollCourseTable, userActivityTable } from "../../../config/schema";
+import { announce } from "../../../lib/learning/live.mjs";
+import { database } from "../../../lib/auth/database.mjs";
+import { saveProgress } from "../../../lib/learning/activity.mjs";
+import { coursesTable, enrollCourseTable } from "../../../config/schema";
 import { db } from "../../../config/db";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/session";
 import { and, desc, eq, getTableColumns } from "drizzle-orm";
 import { z } from "zod";
-import { apiResponse, successResponse, errorResponse, serialize, safeParseJson } from "../../../lib/api-utils";
-import { CourseSchema, EnrollmentSchema } from "../../../lib/schemas";
+import { successResponse, errorResponse, serialize, safeParseJson } from "../../../lib/api-utils";
+import { CourseSchema } from "../../../lib/schemas";
 
 const EnrollSchema = z.object({
   courseId: z.string().min(1),
 });
 
-async function logActivity(userEmail, actionType, title, entityId, entityType, metadata = null) {
-  try {
-    await db.insert(userActivityTable).values({
-      userEmail,
-      actionType,
-      title,
-      entityId,
-      entityType,
-      metadata
-    });
-  } catch (err) {
-    console.error("[Activity Log] Failed:", err.message);
-  }
-}
 
 export async function POST(req) {
-  try {
-    const body = await req.json();
-    const validation = EnrollSchema.safeParse(body);
-
-    if (!validation.success) {
-      return errorResponse("Invalid course ID", 400);
-    }
-
-    const { courseId } = validation.data;
-    const user = await currentUser();
-
-    if (!user?.primaryEmailAddress?.emailAddress) {
-      return errorResponse("User not authenticated", 401);
-    }
-
-    const userEmail = user.primaryEmailAddress.emailAddress;
-
-    const enrollCourses = await db.select({ id: enrollCourseTable.id })
-      .from(enrollCourseTable)
-      .where(and(
-        eq(enrollCourseTable.userEmail, userEmail),
-        eq(enrollCourseTable.cid, courseId)
-      ))
-      .limit(1);
-
-    if (enrollCourses?.length > 0) {
-      return successResponse({ resp: "Already Enrolled" });
-    }
-
-    const courseInfo = await db.select({ name: coursesTable.name })
-      .from(coursesTable)
-      .where(eq(coursesTable.cid, courseId))
-      .limit(1);
-
-    const courseName = courseInfo[0]?.name || 'a course';
-
-    const result = await db.insert(enrollCourseTable)
-      .values({
-        cid: courseId,
-        userEmail: userEmail,
-        enrolledAt: new Date(),
-        lastActivityAt: new Date(),
-        completedChapters: []
-      })
-      .returning({ id: enrollCourseTable.id, cid: enrollCourseTable.cid });
-
-    await logActivity(
-      userEmail,
-      'enroll',
-      `Enrolled in ${courseName}`,
-      courseId,
-      'course'
-    );
-
-    return successResponse(result);
-  } catch (error) {
-    console.error("[API /enroll-course POST] Error:", error);
-    return errorResponse("Failed to enroll in course.", 500);
-  }
+  const user = await currentUser();
+  if (!user) return errorResponse("Unauthorized",401);
+  const parsed = EnrollSchema.safeParse(await req.json());
+  if (!parsed.success) return errorResponse("Invalid course ID",400);
+  const {courseId} = parsed.data;
+  const result = await database.transaction(async tx => {
+    await tx.query("SELECT id FROM users WHERE id=$1 FOR UPDATE",[user.id]);
+    const params = [user.ownerEmail,courseId];
+    const {rows:[course]} = await tx.query('SELECT name FROM courses WHERE cid=$1',[courseId]);
+    if (!course) return null;
+    const found = await tx.query('SELECT id FROM "enrollCourse" WHERE "userEmail"=$1 AND cid=$2',params);
+    if (found.rows.length) return {resp:"Already Enrolled"};
+    const inserted = await tx.query('INSERT INTO "enrollCourse" ("userEmail",cid,"completedChapters") VALUES ($1,$2,$3) RETURNING id,cid',[...params,"[]"]);
+    await tx.query('INSERT INTO user_activity ("userEmail","actionType",title,"entityId","entityType") VALUES ($1,$2,$3,$4,$5)',
+      [user.ownerEmail,"enroll","Enrolled in " + course.name,courseId,"course"]);
+    return inserted.rows;
+  });
+  if (!result) return errorResponse("Course not found",404);
+  announce(user.id);
+  return successResponse(result);
 }
 
 export async function GET(req) {
@@ -93,11 +43,11 @@ export async function GET(req) {
     const { searchParams } = new URL(req.url);
     const courseId = searchParams?.get("courseId");
 
-    if (!user?.primaryEmailAddress?.emailAddress) {
+    if (!user?.ownerEmail) {
       return errorResponse("User not authenticated", 401);
     }
 
-    const userEmail = user.primaryEmailAddress.emailAddress;
+    const userEmail = user.ownerEmail;
 
     if (courseId) {
       // Fetch course and enrollment together
@@ -173,78 +123,10 @@ export async function GET(req) {
 }
 
 export async function PUT(req) {
-  try {
-    const { completedChapter, courseId, chapterName } = await req.json();
-    const user = await currentUser();
-
-    if (!user?.primaryEmailAddress?.emailAddress) {
-      return errorResponse("User not authenticated", 401);
-    }
-
-    const userEmail = user.primaryEmailAddress.emailAddress;
-
-    const existingEnroll = await db.select({ 
-      completedChapters: enrollCourseTable.completedChapters 
-    })
-      .from(enrollCourseTable)
-      .where(and(
-        eq(enrollCourseTable.cid, courseId),
-        eq(enrollCourseTable.userEmail, userEmail)
-      ))
-      .limit(1);
-
-    if (existingEnroll.length === 0) {
-      return errorResponse("Enrollment not found", 404);
-    }
-
-    const currentChapters = safeParseJson(existingEnroll[0].completedChapters, []);
-    const previousCount = Array.isArray(currentChapters) ? currentChapters.length : 0;
-    const newCount = Array.isArray(completedChapter) ? completedChapter.length : 0;
-    const isNewCompletion = newCount > previousCount;
-
-    const result = await db.update(enrollCourseTable)
-      .set({ 
-        completedChapters: completedChapter,
-        lastActivityAt: new Date()
-      })
-      .where(and(
-        eq(enrollCourseTable.cid, courseId),
-        eq(enrollCourseTable.userEmail, userEmail)
-      ))
-      .returning({ id: enrollCourseTable.id, completedChapters: enrollCourseTable.completedChapters });
-
-    if (isNewCompletion && chapterName) {
-      await logActivity(
-        userEmail,
-        'chapter_complete',
-        `Completed: ${chapterName}`,
-        courseId,
-        'chapter',
-        { chapterIndex: newCount - 1 }
-      );
-
-      const courseInfo = await db.select({ 
-        noOfChapters: coursesTable.noOfChapters,
-        name: coursesTable.name 
-      })
-        .from(coursesTable)
-        .where(eq(coursesTable.cid, courseId))
-        .limit(1);
-
-      if (courseInfo[0] && newCount >= courseInfo[0].noOfChapters) {
-        await logActivity(
-          userEmail,
-          'course_complete',
-          `Completed course: ${courseInfo[0].name}`,
-          courseId,
-          'course'
-        );
-      }
-    }
-
-    return successResponse(serialize(result));
-  } catch (error) {
-    console.error("[API /enroll-course PUT] Error:", error);
-    return errorResponse("Failed to update progress.", 500);
-  }
+  const user = await currentUser();
+  if (!user) return errorResponse("Unauthorized",401);
+  const {courseId,completedChapter} = await req.json();
+  const result = await saveProgress(database,user,courseId,completedChapter);
+  if (!result) return errorResponse("Enrollment or progress changed. Reload the course.",409);
+  return successResponse(result);
 }

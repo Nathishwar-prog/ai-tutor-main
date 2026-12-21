@@ -1,5 +1,6 @@
 "use client";
 
+import { courseProgress } from "../../../lib/learning/progress.mjs";
 import { Book, PlayCircle, CheckCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,16 +9,12 @@ import { Button } from "../../../@/components/ui/button";
 
 function EnrollCourseCard({ course, enrollCourse }) {
   const courseJson = course?.courseJson?.course;
-  const courseContent = course?.courseContent;
-
-  const completedCount = enrollCourse?.completedChapters?.length ?? 0;
-  const totalCount = Array.isArray(courseContent) ? courseContent.length : (course?.noOfChapters ?? 0);
-
-  const progressValue = totalCount === 0 ? 0 : Math.min(100, Math.round((completedCount / totalCount) * 100));
+  const { total:totalCount, done, percent:progressValue } = courseProgress(course,enrollCourse);
+  const completedCount = done.size;
   const isComplete = progressValue === 100;
 
   return (
-    <div className="group bg-card border border-border/80 rounded-2xl overflow-hidden hover:border-primary/40 hover:shadow-md transition-all duration-200 flex flex-col h-full">
+    <div className="group min-w-0 bg-card border border-border/80 rounded-2xl overflow-hidden hover:border-primary/40 hover:shadow-md transition-all duration-200 flex flex-col h-full">
       <div className="relative aspect-video overflow-hidden bg-muted/40">
         {course?.bannerImageUrl ? (
           <Image
@@ -41,7 +38,7 @@ function EnrollCourseCard({ course, enrollCourse }) {
 
       <div className="p-4 sm:p-5 flex flex-col gap-3 flex-1">
         <div>
-          <h3 className="font-semibold text-base leading-snug line-clamp-1 text-foreground group-hover:text-primary transition-colors">
+          <h3 className="font-semibold text-base leading-snug line-clamp-2 [overflow-wrap:anywhere] text-foreground group-hover:text-primary transition-colors">
             {courseJson?.name || course?.name}
           </h3>
           <p className="line-clamp-2 text-muted-foreground text-xs leading-relaxed mt-1">
@@ -59,7 +56,7 @@ function EnrollCourseCard({ course, enrollCourse }) {
               {progressValue}%
             </span>
           </div>
-          <div className="w-full h-1.5 bg-secondary rounded-full overflow-hidden">
+          <div role="progressbar" aria-label="Chapters completed" aria-valuenow={progressValue} className="w-full h-1.5 bg-secondary rounded-full overflow-hidden">
             <div
               className="h-full bg-primary rounded-full transition-all duration-500"
               style={{ width: `${progressValue}%` }}
@@ -69,11 +66,11 @@ function EnrollCourseCard({ course, enrollCourse }) {
 
         <div className="pt-2 mt-auto">
           <Button asChild
-              size="sm"
+              size="default"
               variant={isComplete ? "outline" : "default"}
               className="w-full gap-1.5"
             >
-              <Link href={"/course/" + course?.cid}><PlayCircle className="w-4 h-4" />
+              <Link href={"/course/" + encodeURIComponent(course.cid) + "/roadmap"} aria-label={`${isComplete ? "Review Course" : progressValue > 0 ? "Continue Learning" : "Start Learning"} · View roadmap for ${course.name}`}><PlayCircle className="w-4 h-4" />
               {isComplete ? "Review Course" : progressValue > 0 ? "Continue Learning" : "Start Learning"}
             </Link></Button>
         </div>

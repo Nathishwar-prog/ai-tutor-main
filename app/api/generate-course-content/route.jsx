@@ -4,8 +4,8 @@ import { sanitizeChapterTitle, sanitizeSubTopic } from "@/lib/titleSanitizer";
 import axios from "axios";
 import { db } from "../../../config/db";
 import { coursesTable } from "../../../config/schema";
-import { eq } from "drizzle-orm";
-import { currentUser } from "@clerk/nextjs/server";
+import { and, eq } from "drizzle-orm";
+import { currentUser } from "@/lib/session";
 import { v4 as uuidv4 } from "uuid";
 
 const rateLimitMap = new Map();
@@ -234,6 +234,13 @@ export async function POST(req) {
           return;
         }
 
+        const ownership = and(eq(coursesTable.cid, courseId), eq(coursesTable.userEmail, user.ownerEmail));
+        const [owned] = await db.select({ id: coursesTable.id }).from(coursesTable).where(ownership);
+        if (!owned || courseId === "html-studio") {
+          sendProgress('error', 'Only the course author can generate lessons.');
+          controller.close();
+          return;
+        }
         sendProgress('progress', 'Starting course generation...');
         
         const courseLanguage = extractCourseLanguage(courseTitle);
@@ -352,7 +359,7 @@ export async function POST(req) {
 
         await db.update(coursesTable).set({
           courseContent: validatedChapters
-        }).where(eq(coursesTable.cid, courseId));
+        }).where(ownership);
 
         sendProgress('progress', 'Course saved successfully!');
 

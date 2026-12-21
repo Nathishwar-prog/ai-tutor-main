@@ -2,7 +2,7 @@ import { quizzesTable } from "../../../../config/schema";
 import { db } from "../../../../config/db";
 import { NextResponse } from "next/server";
 import { eq, and } from "drizzle-orm";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/session";
 
 const serialize = (obj) =>
   JSON.parse(JSON.stringify(obj, (_, v) => (typeof v === "bigint" ? Number(v) : v)));
@@ -54,7 +54,7 @@ export async function GET(req, { params }) {
     // Any authenticated user can view the quiz
     return NextResponse.json({
       success: true,
-      quiz: serialize(result[0])
+      quiz: serialize({ ...result[0], createdBy: result[0].userEmail === user.ownerEmail ? user.id : null })
     });
 
   } catch (error) {
@@ -104,7 +104,7 @@ export async function DELETE(req, { params }) {
     const quiz = result[0];
 
     // Ownership check: Only creator can delete
-    if (quiz.createdBy !== user.id) {
+    if (quiz.userEmail !== user.ownerEmail) {
       return NextResponse.json(
         { success: false, error: "Forbidden: Only the creator can delete this quiz" },
         { status: 403 }
@@ -117,7 +117,7 @@ export async function DELETE(req, { params }) {
       .where(
         and(
           eq(quizzesTable.quizId, quizId),
-          eq(quizzesTable.createdBy, user.id)
+          eq(quizzesTable.userEmail, user.ownerEmail)
         )
       );
 

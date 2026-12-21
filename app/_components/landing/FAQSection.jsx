@@ -23,7 +23,7 @@ const faqs = [
     },
     {
         question: "Do I need a credit card to start?",
-        answer: "No credit card required! Start with our 14-day free trial to explore all features. You can cancel anytime, and we'll never charge you unexpectedly."
+        answer: "No credit card is required. Free accounts can create three courses. Contact your administrator to change plans."
     },
     {
         question: "What makes KnowGrow different from other platforms?",

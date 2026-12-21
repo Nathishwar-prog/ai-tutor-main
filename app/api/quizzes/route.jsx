@@ -1,26 +1,12 @@
+import { announce } from "../../../lib/learning/live.mjs";
 import { quizzesTable, userActivityTable } from "../../../config/schema";
 import { db } from "../../../config/db";
 import { NextResponse } from "next/server";
 import { desc, eq } from "drizzle-orm";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/session";
 
 const serialize = (obj) =>
   JSON.parse(JSON.stringify(obj, (_, v) => (typeof v === "bigint" ? Number(v) : v)));
-
-async function logActivity(userEmail, actionType, title, entityId, entityType, metadata = null) {
-  try {
-    await db.insert(userActivityTable).values({
-      userEmail,
-      actionType,
-      title,
-      entityId,
-      entityType,
-      metadata
-    });
-  } catch (err) {
-    console.error("[Activity Log] Failed:", err.message);
-  }
-}
 
 export async function POST(req) {
   try {
@@ -42,9 +28,10 @@ export async function POST(req) {
       );
     }
 
-    const userEmail = user.primaryEmailAddress?.emailAddress;
+    const userEmail = user.ownerEmail;
 
-    await db.insert(quizzesTable).values({
+    await db.transaction(async tx => {
+    await tx.insert(quizzesTable).values({
       quizId,
       title,
       description: description || "",
@@ -56,14 +43,10 @@ export async function POST(req) {
       createdBy: user.id
     });
 
-    await logActivity(
-      userEmail,
-      'quiz_create',
-      `Created quiz: ${title}`,
-      quizId,
-      'quiz',
-      { topic, difficulty, questionCount }
-    );
+    await tx.insert(userActivityTable).values({ userEmail,actionType:"quiz_create",
+      title:("Created quiz: " + title).slice(0,500),entityId:quizId,entityType:"quiz",metadata:{topic,difficulty,questionCount} });
+    });
+    announce(user.id);
 
     return NextResponse.json({
       success: true
@@ -98,7 +81,7 @@ export async function GET(req) {
 
     return NextResponse.json({
       success: true,
-      quizzes: serialize(result),
+      quizzes: serialize(result.map(quiz => ({ ...quiz, userId: quiz.userEmail === user.ownerEmail ? user.id : null }))),
       currentUserId: user.id
     });
 

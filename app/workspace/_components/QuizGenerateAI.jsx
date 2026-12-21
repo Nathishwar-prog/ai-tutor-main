@@ -82,9 +82,9 @@ const QuizGenerateAI = ({ isOpen: propIsOpen, onClose }) => {
       const data = await response.json();
 
       if (data.success) {
-        setQuizData(data.quiz);
+        const quizId = await saveQuizToDatabase(data.quiz);
+        setQuizData({...data.quiz,quizId});
         setIsTyping(true);
-        await saveQuizToDatabase(data.quiz);
       } else {
         throw new Error(data.error || 'Failed to generate quiz');
       }
@@ -99,7 +99,7 @@ const QuizGenerateAI = ({ isOpen: propIsOpen, onClose }) => {
   const saveQuizToDatabase = async (quiz) => {
     try {
       const quizId = `quiz_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      await fetch('/api/quizzes', {
+      const saved = await fetch('/api/quizzes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -112,8 +112,12 @@ const QuizGenerateAI = ({ isOpen: propIsOpen, onClose }) => {
           quizData: quiz
         }),
       });
+      if (!saved.ok) throw new Error('Quiz not saved');
+      window.dispatchEvent(new Event('learning-update'));
+      return quizId;
     } catch (error) {
       console.error('Error saving quiz:', error);
+      throw error;
     }
   };
 
@@ -332,7 +336,7 @@ const QuizGenerateAI = ({ isOpen: propIsOpen, onClose }) => {
                 <div className="rounded-xl border border-border/70 bg-card p-5 shadow-sm">
                   <QuizRenderer 
                     questions={quizData.questions || []}
-                    mode="preview"
+                    mode="attempt" quizId={quizData.quizId}
                     showAnswers={false}
                     onRetake={() => {}}
                   />

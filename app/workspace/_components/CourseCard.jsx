@@ -35,15 +35,15 @@ function CourseCard({ course, currentCourseId }) {
         courseId: course?.cid
       });
 
-      if (result.data.resp) {
+      if (result.data.data?.resp) {
         toast.warning('Already Enrolled!');
-        router.push('/course/' + course?.cid);
+        router.push('/course/' + course?.cid + '/roadmap');
         setLoading(false);
         return;
       }
       toast.success('Enrolled Successfully!');
       onCourseEnroll();
-      router.push('/course/' + course?.cid);
+      router.push('/course/' + course?.cid + '/roadmap');
       setLoading(false);
     } catch (e) {
       toast.error('Failed to enroll. Please try again.');
@@ -100,7 +100,7 @@ function CourseCard({ course, currentCourseId }) {
           {courseJson?.description || course?.description}
         </p>
 
-        <div className="flex items-center gap-4 text-xs text-muted-foreground pt-1">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground pt-1">
           <div className="flex items-center gap-1.5">
             <Book className="w-3.5 h-3.5" />
             <span>{courseJson?.noOfChapters || course?.noOfChapters || 0} Chapters</span>
@@ -129,12 +129,10 @@ function CourseCard({ course, currentCourseId }) {
               Enroll Now
             </Button>
           ) : (
-            <Link href={'/workspace/edit-course/' + course?.cid} className="w-full">
-              <Button variant="outline" size="sm" className="w-full">
+            <Button asChild variant="outline" size="sm" className="w-full"><Link href={'/workspace/edit-course/' + course?.cid}>
                 <Settings className="w-3.5 h-3.5 mr-1.5" />
                 Edit Course
-              </Button>
-            </Link>
+              </Link></Button>
           )}
         </div>
 

@@ -7,6 +7,7 @@ export function setDashboardInvalidator(callback) {
 }
 
 export function invalidateDashboard() {
+  window.dispatchEvent(new Event("learning-update"));
   if (typeof dashboardInvalidateCallback === 'function') {
     dashboardInvalidateCallback();
   }

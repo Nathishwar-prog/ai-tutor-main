@@ -273,19 +273,15 @@ function CourseInfo({ course, viewCourse }) {
                                     <Sparkles className="h-4 w-4 flex-shrink-0" />
                                     <span>Course content ready for interactive learning</span>
                                 </div>
-                                <Link href={'/course/' + course?.cid}>
-                                    <Button size="sm" className="gap-1.5">
+                                <Button asChild size="sm" className="gap-1.5"><Link href={'/course/' + course?.cid + '/roadmap'}>
                                         Open Player <ArrowRight className="h-3.5 w-3.5" />
-                                    </Button>
-                                </Link>
+                                    </Link></Button>
                             </div>
                         ) : (
-                            <Link href={'/course/' + course?.cid}>
-                                <Button className="gap-2 shadow-sm">
+                            <Button asChild className="gap-2 shadow-sm"><Link href={'/course/' + course?.cid + '/roadmap'}>
                                     <PlayCircle className="h-4 w-4" />
                                     {hasContent ? 'Start Interactive Course' : 'Continue Learning'}
-                                </Button>
-                            </Link>
+                                </Link></Button>
                         )}
                     </div>
                 </div>

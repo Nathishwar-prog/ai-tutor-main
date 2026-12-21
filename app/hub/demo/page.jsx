@@ -17,7 +17,7 @@ const Header = () => (
           </span>
         </a>
         <a href="/hub/product" className="px-6 py-2 rounded-full font-semibold text-md bg-gradient-to-r from-green-500 to-teal-500 text-white hover:scale-105 transition-transform">
-          Start Free Trial
+          Start learning free
         </a>
       </div>
     </div>
@@ -243,7 +243,7 @@ export default function DemoPage() {
                   Ready to Transform Your Future?
                 </h2>
                 <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
-                  Start your free trial today and experience the future of learning. No credit card required.
+                  Start your first course today. No credit card required.
                 </p>
                 <a href="/hub/product" className="inline-block px-10 py-4 rounded-full font-semibold text-xl bg-gradient-to-r from-green-500 to-teal-500 text-white shadow-lg hover:shadow-green-500/25 hover:scale-105 transition-all">
                     <span className="flex items-center gap-3 mx-auto justify-center">

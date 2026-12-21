@@ -1,5 +1,6 @@
-import { coursesTable } from "../../../config/schema";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { announce } from "../../../lib/learning/live.mjs";
+import { coursesTable, userActivityTable } from "../../../config/schema";
+import { currentUser } from "@/lib/session";
 import { generateContent } from "../../../@/lib/generateContent";
 import { validateAIResponse, CourseLayoutSchema } from "../../../@/lib/ai-validator";
 import { NextResponse } from "next/server";
@@ -109,12 +110,11 @@ export async function POST(request) {
       );
     }
     
-    const { has } = await auth();
-    const hasPremiumAccess = has({ plan: 'starter' });
+    const hasPremiumAccess = user.subscriptionId === 'starter';
 
     if (!hasPremiumAccess) {
       const existingCourses = await db.select().from(coursesTable)
-        .where(eq(coursesTable.userEmail, user?.primaryEmailAddress?.emailAddress));
+        .where(eq(coursesTable.userEmail, user?.ownerEmail));
       
       if (existingCourses.length >= 3) {
         return NextResponse.json(
@@ -160,13 +160,18 @@ export async function POST(request) {
     const ImagePrompt = JSONResponse?.course?.bannerImagePrompt || "";
     const bannerImageUrl = await GenerateImage(ImagePrompt);
 
-    await db.insert(coursesTable).values({
+    await db.transaction(async tx => {
+    await tx.insert(coursesTable).values({
       ...formData,
       courseJson: JSONResponse,
-      userEmail: user?.primaryEmailAddress?.emailAddress,
+      userEmail: user?.ownerEmail,
       cid: courseId,
       bannerImageUrl: bannerImageUrl
     });
+    await tx.insert(userActivityTable).values({userEmail:user.ownerEmail,actionType:"course_create",
+      title:("Created course: " + formData.name).slice(0,500),entityId:courseId,entityType:"course"});
+    });
+    announce(user.id);
 
     return NextResponse.json({ success: true, courseId: courseId });
   } catch (error) {

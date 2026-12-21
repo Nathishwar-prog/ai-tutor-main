@@ -274,17 +274,17 @@ function ChapterContent({ courseInfo, onProgress }) {
     }
 
     return (
-        <div className="max-w-4xl mx-auto [overflow-wrap:anywhere] px-4 sm:px-8 py-8 space-y-8">
+        <div className="max-w-4xl mx-auto [overflow-wrap:anywhere] px-4 sm:px-8 pt-5 sm:pt-8 pb-20 space-y-8">
             {/* Chapter Header Banner */}
             <div className="rounded-xl border border-border/70 bg-card p-6 shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-1.5 min-w-0">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="subtle" className="text-primary font-semibold text-[11px]">
                                 Chapter {selectedChapterIndex + 1} of {courseContent?.length || 1}
                             </Badge>
                             {isCompleted && (
-                                <Badge variant="outline" className="text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10 text-[11px] gap-1">
+                                <Badge variant="outline" className="text-primary border-emerald-500/30 bg-emerald-500/10 text-[11px] gap-1">
                                     <CheckCircle2 className="h-3 w-3" /> Completed
                                 </Badge>
                             )}
@@ -347,7 +347,7 @@ function ChapterContent({ courseInfo, onProgress }) {
                     topics.map((topic, index) => (
                         <div
                             data-topic={index} key={`${chapterId}-topic-${index}`}
-                            className="rounded-xl border border-border/70 bg-card p-6 sm:p-8 shadow-sm space-y-4"
+                            className="rounded-xl border border-border/70 bg-card p-4 sm:p-8 shadow-sm space-y-4"
                         >
                             <div className="flex items-center gap-3 border-b border-border/60 pb-3">
                                 <div className="h-7 w-7 rounded-md bg-primary/10 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0">
@@ -377,7 +377,7 @@ function ChapterContent({ courseInfo, onProgress }) {
             </div>
 
             {/* Bottom Chapter Navigation Bar */}
-            <div className="flex items-center justify-between pt-6 border-t border-border/70">
+            <div className="flex flex-wrap gap-2 items-center justify-between pt-6 border-t border-border/70">
                 {selectedChapterIndex > 0 ? (
                     <Button
                         variant="outline"
@@ -417,8 +417,8 @@ function ChapterContent({ courseInfo, onProgress }) {
 
             {selectedChapterIndex === courseContent.length - 1 && (
                 <div className="flex justify-end">
-                    <Button variant="outline" onClick={() => router.push("/workspace/my-learning")}>
-                        Back to my learning <ArrowRight />
+                    <Button variant="outline" onClick={() => router.push("/course/"+encodeURIComponent(courseId)+"/roadmap")}>
+                        View roadmap <ArrowRight />
                     </Button>
                 </div>
             )}

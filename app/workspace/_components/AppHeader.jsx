@@ -1,6 +1,6 @@
 "use client"
 import React, { useState, useContext, useEffect } from "react";
-import { UserButton, useUser } from "@clerk/nextjs";
+import { AccountMenu, useIdentity } from "@/components/account";
 import { SidebarTrigger } from "../../../@/components/ui/sidebar";
 import { useTheme } from "next-themes";
 import { 
@@ -68,7 +68,7 @@ const navItems = [
 function AppHeader({ hideSidebar = false }) {
     const { theme, setTheme } = useTheme();
     const isDark = theme === 'dark';
-    const { user } = useUser();
+    const { user } = useIdentity();
     const { userDetail } = useContext(UserDetailContext);
     const pathname = usePathname();
     
@@ -188,14 +188,7 @@ function AppHeader({ hideSidebar = false }) {
 
                     {/* User Profile */}
                     <div className="flex items-center pl-2 ml-1 border-l">
-                        <UserButton 
-                            afterSignOutUrl="/"
-                            appearance={{
-                                elements: {
-                                    userButtonAvatarBox: "h-9 w-9 border-2 border-emerald-500/20 hover:border-emerald-500/50 transition-colors"
-                                }
-                            }}
-                        />
+                        <AccountMenu />
                     </div>
 
                     {/* Mobile Menu Trigger */}

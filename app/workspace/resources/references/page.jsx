@@ -37,10 +37,10 @@ const referencesData = [
     href: "https://ui.shadcn.com",
   },
   {
-    title: "Clerk Authentication",
-    description: "The complete suite of embeddable UIs, flexible APIs, and admin dashboards to authenticate and manage your users.",
+    title: "Account security",
+    description: "Update your sign-in details, enable two-step verification and manage active sessions.",
     icon: ExternalLink,
-    href: "https://clerk.com/docs",
+    href: "/workspace/profile",
   },
 ];
 

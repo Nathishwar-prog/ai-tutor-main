@@ -40,7 +40,7 @@ export default function PrivacyPolicy() {
               2. Information We Collect
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              We collect information that you provide to us when registering, such as your name, email address, and authentication tokens via Clerk. We also collect cognitive learning signals (chapter completion time, quiz attempts, confidence ratings) purely to calibrate pedagogical recommendations.
+              We collect information that you provide to us when registering, such as your name, email address, and a salted password hash. We also collect cognitive learning signals (chapter completion time, quiz attempts, confidence ratings) purely to calibrate pedagogical recommendations.
             </p>
           </section>
 

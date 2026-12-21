@@ -5,11 +5,14 @@ import { SelectedChapterIndexContext } from "../../../context/SelectedChapterInd
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import WorkspaceNavbar from "../../workspace/_components/WorkspaceNavbar";
 import ChapterListSidebar from "../_components/ChapterListSidebar";
+import dynamic from "next/dynamic";
 import ChapterContent from "../_components/ChapterContent";
 import { useParams, useRouter } from "next/navigation";
 import { api, cancelRequest } from "../../../@/lib/api";
 import { PanelLeftClose, PanelLeft, ArrowLeft, AlertCircle, RefreshCw, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+const HtmlLab = dynamic(()=>import("../_components/HtmlLab"),{ssr:false});
 
 function Course() {
   const { courseId } = useParams();
@@ -21,15 +24,27 @@ function Course() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const reader = useRef(null);
+  const trigger = useRef(null);
+  const selectedFromSheet = useRef(false);
   const setSelectedChapterIndex = useCallback((next, topic) => {
+    selectedFromSheet.current = mobileOpen;
     setIndex(next);
+    const query = new URLSearchParams({ chapter:next });
+    if(Number.isInteger(topic))query.set("topic",topic);
+    window.history.replaceState(null,"","?"+query);
     setMobileOpen(false);
     requestAnimationFrame(() => {
       const section = reader.current?.querySelector(`[data-topic="${topic}"]`);
       if (section) section.scrollIntoView({ block: "start" });
       else reader.current?.scrollTo(0, 0);
     });
-  }, []);
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (loading || !courseInfo) return;
+    const topic = new URLSearchParams(window.location.search).get("topic");
+    if (topic && /^\d+$/.test(topic)) reader.current?.querySelector('[data-topic="'+topic+'"]')?.scrollIntoView({block:"start"});
+  }, [loading,courseInfo?.courses]);
 
   const mountedRef = useRef(true);
 
@@ -44,6 +59,7 @@ function Course() {
     if (!mountedRef.current) return;
 
     if (result.success) {
+      if (!result.data?.enrollCourse) { router.replace("/course/"+encodeURIComponent(courseId)+"/roadmap"); return; }
       const chapters = result.data?.courses?.courseContent;
       const finished = result.data?.enrollCourse?.completedChapters ?? [];
       const next = Array.isArray(chapters) ? chapters.findIndex((_, i) => !finished.includes(i)) : 0;
@@ -55,7 +71,7 @@ function Course() {
     }
 
     setLoading(false);
-  }, [courseId]);
+  }, [courseId,router]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -122,12 +138,13 @@ function Course() {
       <WorkspaceNavbar />
 
       {/* Learning Studio Subheader */}
-      <div className="h-11 border-b border-border/70 bg-card/60 backdrop-blur-md px-4 flex items-center justify-between flex-shrink-0 z-10">
+      <div className="h-14 gap-2 border-b border-border/70 bg-card/60 backdrop-blur-md px-4 flex items-center justify-between flex-shrink-0 z-10">
         <div className="flex items-center gap-3 min-w-0">
           <Button
             variant="ghost"
             size="sm"
             className="hidden lg:inline-flex h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground gap-1.5"
+            aria-expanded={sidebarOpen}
             onClick={() => setSidebarOpen(!sidebarOpen)}
             title={sidebarOpen ? "Hide syllabus sidebar" : "Show syllabus sidebar"}
           >
@@ -144,12 +161,12 @@ function Course() {
             )}
           </Button>
 
-          <Button variant="ghost" size="sm" className="lg:hidden" onClick={() => setMobileOpen(true)}>
+          <Button ref={trigger} aria-haspopup="dialog" aria-expanded={mobileOpen} variant="ghost" size="sm" className="lg:hidden" onClick={() => setMobileOpen(true)}>
             <PanelLeft /> Syllabus
           </Button>
-          <div className="h-4 w-[1px] bg-border/70" />
+          <div className="hidden sm:block h-4 w-px bg-border/70" />
 
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="hidden sm:flex items-center gap-2 min-w-0">
             <BookOpen className="h-3.5 w-3.5 text-primary flex-shrink-0" />
             <span className="text-xs font-semibold text-foreground truncate max-w-xs sm:max-w-md">
               {courseTitle}
@@ -160,17 +177,21 @@ function Course() {
         <Button
           variant="outline"
           size="sm"
-          className="h-7 px-2.5 text-xs text-muted-foreground hover:text-foreground"
-          onClick={() => router.push("/workspace")}
+          className="h-9 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+          onClick={() => router.push("/course/"+encodeURIComponent(courseId)+"/roadmap")}
         >
-          Exit Course
+          <ArrowLeft /> Roadmap
         </Button>
       </div>
 
       <SelectedChapterIndexContext.Provider value={{ selectedChapterIndex: index, setSelectedChapterIndex }}>
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="gap-0">
-          <SheetTitle className="p-4">Course syllabus</SheetTitle>
+        <SheetContent side="left" aria-describedby={undefined} onCloseAutoFocus={event=>{
+          event.preventDefault();
+          (selectedFromSheet.current ? reader : trigger).current?.focus({preventScroll:true});
+          selectedFromSheet.current = false;
+        }} className="w-[min(22rem,95vw)] gap-0">
+          <SheetTitle className="p-4 pr-12">Course syllabus<span className="block text-sm font-normal text-muted-foreground">{courseTitle}</span></SheetTitle>
           <div className="min-h-0 flex-1"><ChapterListSidebar courseInfo={courseInfo} /></div>
         </SheetContent>
       </Sheet>
@@ -180,10 +201,15 @@ function Course() {
             <ChapterListSidebar courseInfo={courseInfo} />
           </aside>
         )}
-        <main ref={reader} className="min-w-0 flex-1 overflow-y-auto bg-background">
-          <ChapterContent courseInfo={courseInfo} onProgress={(completedChapters) => setCourseInfo(prev => ({
+        <main id="main-content" tabIndex={-1} ref={reader} className="min-w-0 flex-1 overflow-y-auto bg-background">
+          {courseInfo.courses.cid==="html-studio" ?
+          <HtmlLab key={index} chapter={courseInfo.courses.courseContent[index]} index={index}
+            total={courseInfo.courses.courseContent.length} select={setSelectedChapterIndex}
+            complete={courseInfo.enrollCourse?.completedChapters?.includes(index)}
+            onProgress={completedChapters=>setCourseInfo(prev=>({...prev,enrollCourse:{...prev.enrollCourse,completedChapters}}))}/>
+          : <ChapterContent courseInfo={courseInfo} onProgress={(completedChapters) => setCourseInfo(prev => ({
             ...prev, enrollCourse: { ...prev.enrollCourse, completedChapters }
-          }))} />
+          }))} />}
         </main>
       </div>
       </SelectedChapterIndexContext.Provider>

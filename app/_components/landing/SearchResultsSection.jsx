@@ -43,7 +43,7 @@ export default function SearchResultsSection({ searchQuery, isSearching, searchR
                                             {course.level}
                                         </span>
                                         <Link
-                                            href={`/course/${course.cid}`}
+                                            href={`/course/${course.cid}/roadmap`}
                                             className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600"
                                         >
                                             View Course

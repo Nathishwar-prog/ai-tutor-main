@@ -15,6 +15,7 @@ import {
     CheckCircle2
 } from "lucide-react";
 import MarkdownRenderer from "../../../app/workspace/_components/MarkdownRenderer";
+import { toast } from "sonner";
 import { onQuizComplete } from "../../lib/dashboardEvents";
 import { ConfidenceCapture } from "../ConfidenceCapture";
 
@@ -134,7 +135,15 @@ export function QuizRenderer({
             }
         }
         setSubmitted(true);
-        onQuizComplete();
+        if (quizId && questions.length && questions.every((q,i)=>String(userAnswers[q.id || i] ?? "").trim())) {
+            fetch("/api/activity", {
+                method: "POST", headers: {"Content-Type":"application/json"}, keepalive:true,
+                body: JSON.stringify({actionType:"quiz_complete",entityId:quizId,answers:userAnswers})
+            }).then(res => {
+                if (!res.ok) throw new Error();
+                onQuizComplete();
+            }).catch(() => toast.error("Quiz results shown, but progress could not be saved."));
+        }
         
         const scoreResult = calculateScore();
         setFinalScore(scoreResult);

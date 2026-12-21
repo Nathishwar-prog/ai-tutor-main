@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useUser } from "@clerk/nextjs";
+import { useIdentity } from "@/components/account";
 import dynamic from "next/dynamic";
 import axios from "axios";
 import { Loader2 } from "lucide-react";
@@ -22,7 +22,7 @@ const ContinueLearningSection = dynamic(() => import("./_components/landing/Cont
 export default function LandingPage() {
 
   const [enrolledCourses, setEnrolledCourses] = useState([]);
-  const { user, isLoaded } = useUser();
+  const { user, isLoaded } = useIdentity();
 
   useEffect(() => {
     const fetchEnrolledCourses = async () => {
@@ -42,7 +42,7 @@ export default function LandingPage() {
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden font-sans selection:bg-primary/20">
       <MarketingNav />
 
-      <main className="pt-16">
+      <main id="main-content" className="pt-16">
         {user && isLoaded && enrolledCourses.length > 0 && (
           <ContinueLearningSection enrolledCourses={enrolledCourses} />
         )}

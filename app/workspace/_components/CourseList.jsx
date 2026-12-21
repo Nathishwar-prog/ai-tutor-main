@@ -5,7 +5,7 @@ import React, { useEffect, useState, useRef, useCallback } from "react";
 import { Button } from "../../../@/components/ui/button";
 import AddNewCourseDialog from "./AddNewCourseDialog";
 import { api, cancelRequest } from "../../../@/lib/api";
-import { useUser } from "@clerk/nextjs";
+import { useIdentity } from "@/components/account";
 import CourseCard from "./CourseCard";
 import { Loader2 } from "lucide-react";
 
@@ -13,7 +13,7 @@ function CourseList() {
   const [courseList, setCourseList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const { user } = useUser();
+  const { user } = useIdentity();
   const mountedRef = useRef(true);
 
   const GetCourseList = useCallback(async () => {

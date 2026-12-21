@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { useClerk } from "@clerk/nextjs";
+import { useIdentity } from "@/components/account";
 import {
   LayoutDashboard,
   Users,
@@ -24,11 +24,11 @@ import { toast } from "sonner";
 export default function AdminLayoutClient({ children, admin }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const pathname = usePathname();
-  const { signOut } = useClerk();
+  const { signOut } = useIdentity();
 
   const handleLogout = async () => {
     toast.success("Logged out successfully");
-    await signOut({ redirectUrl: "/" });
+    await signOut();
   };
 
   const menuItems = [

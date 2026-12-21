@@ -7,7 +7,7 @@ import { Badge } from "../../../@/components/ui/badge";
 import { Skeleton } from "../../../@/components/ui/skeleton";
 import { BookOpen, Star, Clock } from "lucide-react";
 import axios from "axios";
-import { useUser } from "@clerk/nextjs";
+import { useIdentity } from "@/components/account";
 import { useRouter } from "next/navigation";
 import { logActivity } from "./ActivityLogger";
 import { useAIBrainStatus } from "../../../context/AIBrainStatusContext";
@@ -16,7 +16,7 @@ const RecommendedCourses = ({ enrolledCourses = [] }) => {
   const [recommendedCourses, setRecommendedCourses] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const { isLoaded, isSignedIn } = useUser();
+  const { isLoaded, isSignedIn } = useIdentity();
   const router = useRouter();
   const { reportFailure, reportSuccess } = useAIBrainStatus();
   const hasFetched = useRef(false);
@@ -122,7 +122,7 @@ const RecommendedCourses = ({ enrolledCourses = [] }) => {
                 className="w-full mt-4"
                 onClick={() => {
                   logActivity(`Started ${course.name}`, 'info');
-                  router.push(`/course/${course.cid}`);
+                  router.push(`/course/${course.cid}/roadmap`);
                 }}
               >
                 Start Learning

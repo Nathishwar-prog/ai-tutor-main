@@ -8,14 +8,12 @@ export default function MarketingFooter() {
   return (
     <footer className="border-t border-border/70 bg-card/60 backdrop-blur-sm text-foreground">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
           
           {/* Brand & Mission */}
-          <div className="md:col-span-2 space-y-4">
+          <div className="sm:col-span-2 space-y-4">
             <Link href="/" className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
-                <Sparkles className="h-5 w-5" />
-              </div>
+              <img src="/knowgrow.svg" alt="" width="40" height="40" className="size-10 shrink-0 rounded-lg ring-1 ring-black/5 transition-transform group-hover:scale-105" />
               <div className="flex flex-col">
                 <span className="font-bold text-sm tracking-tight text-foreground leading-none">
                   KnowGrow
@@ -35,10 +33,10 @@ export default function MarketingFooter() {
 
           {/* Product Navigation */}
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
               Product
-            </h4>
-            <ul className="space-y-2 text-xs text-muted-foreground">
+            </h2>
+            <ul className="space-y-3 text-sm text-muted-foreground">
               <li>
                 <Link href="/hub/product" className="hover:text-primary transition-colors">Platform Overview</Link>
               </li>
@@ -56,10 +54,10 @@ export default function MarketingFooter() {
 
           {/* Resources & Studio */}
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
               AI Tools
-            </h4>
-            <ul className="space-y-2 text-xs text-muted-foreground">
+            </h2>
+            <ul className="space-y-3 text-sm text-muted-foreground">
               <li>
                 <Link href="/workspace/ai-quiz" className="hover:text-primary transition-colors">Assessment Generator</Link>
               </li>
@@ -77,10 +75,10 @@ export default function MarketingFooter() {
 
           {/* Legal & Trust */}
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
               Trust & Legal
-            </h4>
-            <ul className="space-y-2 text-xs text-muted-foreground">
+            </h2>
+            <ul className="space-y-3 text-sm text-muted-foreground">
               <li>
                 <Link href="/security/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
               </li>
@@ -110,4 +108,3 @@ export default function MarketingFooter() {
     </footer>
   );
 }
-

@@ -8,7 +8,7 @@ import { Card, CardContent } from "../../../@/components/ui/card";
 import { Button } from "../../../@/components/ui/button";
 import { Badge } from "../../../@/components/ui/badge";
 import { Loader2, AlertCircle, RefreshCw, BookOpen, Layers, ArrowRight } from "lucide-react";
-import { useUser } from "@clerk/nextjs";
+import { useIdentity } from "@/components/account";
 import Link from "next/link";
 import axios from "axios";
 
@@ -16,7 +16,7 @@ function MyLearning() {
     const [enrolledCourses, setEnrolledCourses] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
-    const { user } = useUser();
+    const { user } = useIdentity();
 
     useEffect(() => {
         if (user) {

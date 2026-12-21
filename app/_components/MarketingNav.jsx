@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useUser, useClerk } from "@clerk/nextjs";
+import NotificationBell from "../workspace/_components/NotificationBell";
+import { useIdentity, AccountMenu } from "@/components/account";
 import { 
   Sparkles, Menu, X, ChevronDown, ArrowRight, 
   BookOpen, Layers, LayoutDashboard, LogOut
@@ -13,8 +14,8 @@ import { Button } from "@/components/ui/button";
 export default function MarketingNav() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { user, isLoaded } = useUser();
-  const { signOut } = useClerk();
+  const { user, isLoaded } = useIdentity();
+
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 15);
@@ -31,15 +32,14 @@ export default function MarketingNav() {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-200">
+    <header onKeyDown={e=>{if(e.key==="Escape" && isMenuOpen){setIsMenuOpen(false);document.getElementById("home-toggle")?.focus();}}} className="fixed top-0 left-0 right-0 z-50 transition-all duration-200">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3">Skip to content</a>
       <div className={`mx-auto transition-all duration-200 ${scrolled ? "bg-card/85 backdrop-blur-md border-b border-border/70 shadow-sm py-2.5" : "bg-transparent py-4"}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-2 min-[380px]:px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           
           {/* Brand Mark */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center transition-transform group-hover:scale-105">
-              <Sparkles className="h-5 w-5" />
-            </div>
+          <Link href="/" className="flex items-center gap-1.5 sm:gap-2.5 group">
+            <img src="/knowgrow.svg" alt="" width="40" height="40" className="size-10 shrink-0 rounded-lg ring-1 ring-black/5 transition-transform group-hover:scale-105" />
             <div className="flex flex-col">
               <span className="font-bold text-sm tracking-tight text-foreground leading-none">
                 KnowGrow
@@ -51,7 +51,7 @@ export default function MarketingNav() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 bg-secondary/40 backdrop-blur-sm border border-border/60 rounded-full px-3 py-1">
+          <nav className="hidden lg:flex items-center gap-1 bg-secondary/40 backdrop-blur-sm border border-border/60 rounded-full px-3 py-1">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -64,41 +64,37 @@ export default function MarketingNav() {
           </nav>
 
           {/* Actions & Auth */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <GlobalThemeToggle />
             
             {isLoaded && user ? (
               <div className="flex items-center gap-2">
-                <Link href="/workspace">
-                  <Button size="sm" className="gap-1.5 text-xs h-8">
+                <NotificationBell /><AccountMenu />
+                <Button asChild size="sm" className="gap-1.5 text-xs h-8"><Link href="/workspace">
                     <LayoutDashboard className="h-3.5 w-3.5" />
                     Dashboard
-                  </Button>
-                </Link>
+                  </Link></Button>
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                <Link href="/sign-in">
-                  <Button variant="ghost" size="sm" className="text-xs h-8">
+                <Button asChild variant="ghost" size="sm" className="text-xs h-8"><Link href="/sign-in">
                     Sign In
-                  </Button>
-                </Link>
-                <Link href="/sign-up">
-                  <Button size="sm" className="text-xs h-8 gap-1.5 shadow-sm">
+                  </Link></Button>
+                <Button asChild size="sm" className="text-xs h-8 gap-1.5 shadow-sm"><Link href="/sign-up">
                     Get Started Free <ArrowRight className="h-3 w-3" />
-                  </Button>
-                </Link>
+                  </Link></Button>
               </div>
             )}
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-0 sm:gap-1">
+            {user && <><NotificationBell /><AccountMenu /></>}
             <GlobalThemeToggle />
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="p-1.5 rounded-lg border border-border/70 text-foreground hover:bg-muted"
-              aria-label="Toggle Navigation"
+              id="home-toggle" aria-expanded={isMenuOpen} aria-label="Toggle navigation"
             >
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -108,7 +104,7 @@ export default function MarketingNav() {
 
       {/* Mobile Drawer Menu */}
       {isMenuOpen && (
-        <div className="md:hidden bg-card/95 backdrop-blur-xl border-b border-border/80 px-4 py-4 space-y-3 shadow-xl">
+        <div className="lg:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain bg-card backdrop-blur-xl border-b border-border/80 px-4 py-4 space-y-3 shadow-xl">
           <div className="flex flex-col space-y-1">
             {navLinks.map((link) => (
               <Link
@@ -149,4 +145,3 @@ export default function MarketingNav() {
     </header>
   );
 }
-

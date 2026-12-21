@@ -138,7 +138,7 @@ function AddNewCourseDialog({ children }) {
       }
     }}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[540px] border-border/80">
+      <DialogContent className="sm:max-w-[540px] max-h-[90dvh] overflow-y-auto border-border/80">
         <DialogHeader>
           <div className="flex items-center gap-2.5 mb-1">
             <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
@@ -148,13 +148,13 @@ function AddNewCourseDialog({ children }) {
               Create AI Course Syllabus
             </DialogTitle>
           </div>
-          <DialogDescription className="text-xs text-muted-foreground">
+          <DialogDescription className="text-sm text-muted-foreground">
             Configure learning objectives to dynamically generate curriculum chapters, topics, and code exercises.
           </DialogDescription>
         </DialogHeader>
 
         {error && (
-          <div className="flex items-center gap-2.5 p-3 text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-lg">
+          <div className="flex items-center gap-2.5 p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg">
             <AlertCircle className="h-4 w-4 flex-shrink-0" />
             <span>{error}</span>
           </div>
@@ -162,25 +162,25 @@ function AddNewCourseDialog({ children }) {
 
         <div className="space-y-4 pt-2">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">
+            <label htmlFor="course-name" className="text-sm font-semibold text-foreground">
               Course Title <span className="text-primary">*</span>
             </label>
-            <Input
+            <Input id="course-name"
               placeholder="e.g. Modern Full-Stack Next.js 15 & PostgreSQL Architecture"
               disabled={loading}
               value={formData.name}
               onChange={(event) =>
                 onHandleInputChange("name", event?.target.value)
               }
-              className="h-9 text-xs"
+              className="h-9 text-sm"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">
+            <label htmlFor="course-description" className="text-sm font-semibold text-foreground">
               Description & Objectives (Optional)
             </label>
-            <Textarea
+            <Textarea id="course-description"
               placeholder="Describe target goals or specific topics to prioritize..."
               disabled={loading}
               value={formData.description}
@@ -188,13 +188,13 @@ function AddNewCourseDialog({ children }) {
               onChange={(event) =>
                 onHandleInputChange("description", event?.target.value)
               }
-              className="text-xs resize-none"
+              className="text-sm resize-none"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid min-[440px]:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">
+              <label htmlFor="course-level" className="text-sm font-semibold text-foreground">
                 Target Proficiency <span className="text-primary">*</span>
               </label>
               <Select
@@ -202,7 +202,7 @@ function AddNewCourseDialog({ children }) {
                 value={formData.level}
                 onValueChange={(value) => onHandleInputChange("level", value)}
               >
-                <SelectTrigger className="h-9 text-xs w-full">
+                <SelectTrigger id="course-level" className="h-9 text-sm w-full">
                   <SelectValue placeholder="Select level" />
                 </SelectTrigger>
                 <SelectContent>
@@ -214,10 +214,10 @@ function AddNewCourseDialog({ children }) {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">
+              <label htmlFor="course-count" className="text-sm font-semibold text-foreground">
                 Module Count
               </label>
-              <Input
+              <Input id="course-count"
                 type="number"
                 min={1}
                 max={15}
@@ -229,32 +229,32 @@ function AddNewCourseDialog({ children }) {
                     parseInt(event?.target.value) || 1
                   )
                 }
-                className="h-9 text-xs"
+                className="h-9 text-sm"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">
+            <label htmlFor="course-category" className="text-sm font-semibold text-foreground">
               Category / Tags
             </label>
-            <Input
+            <Input id="course-category"
               placeholder="e.g. Web Development, Frontend, React"
               disabled={loading}
               value={formData.category}
               onChange={(event) =>
                 onHandleInputChange("category", event?.target.value)
               }
-              className="h-9 text-xs"
+              className="h-9 text-sm"
             />
           </div>
 
           <div className="flex items-center justify-between p-3 rounded-lg border border-border/70 bg-muted/20">
             <div className="space-y-0.5">
-              <span className="text-xs font-semibold text-foreground block">Curate YouTube Video References</span>
+              <span className="text-sm font-semibold text-foreground block">Curate YouTube Video References</span>
               <span className="text-[11px] text-muted-foreground block">Embed relevant educational videos inside chapters</span>
             </div>
-            <Switch
+            <Switch aria-label="Curate YouTube Video References"
               disabled={loading}
               checked={formData.includeVideo}
               onCheckedChange={(checked) =>

@@ -12,7 +12,7 @@ export function GlobalFocusBadge() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-6 left-6 z-50 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="pointer-events-none fixed bottom-2 left-2 sm:bottom-6 sm:left-6 z-30 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className={`flex items-center gap-2 px-4 py-2 backdrop-blur-sm text-white rounded-full shadow-lg border ${
         sessionType === "focus" 
           ? "bg-indigo-600/90 dark:bg-indigo-500/90 border-indigo-400/30" 

@@ -37,19 +37,19 @@ function StepCard({ step, index, isActive }) {
         <div
             className={`relative p-6 rounded-2xl border-2 transition-all duration-500 ${isActive ? "bg-card border-primary/40 shadow-sm" : "bg-muted border-border"}`}
         >
-            <div className="flex items-start gap-4">
-                <div className={`flex-shrink-0 w-14 h-14 rounded-xl bg-gradient-to-r ${step.color} flex items-center justify-center`}>
+            <div className="flex flex-col sm:flex-row items-start gap-4">
+                <div className={`flex-shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center`}>
                     <Icon className="w-7 h-7 text-primary" />
                 </div>
                 <div className="flex-1">
-                    <div className={`text-sm font-bold mb-1 ${isActive ? "text-green-600" : "text-muted-foreground"}`}>
+                    <div className={`text-sm font-bold mb-1 ${isActive ? "text-primary" : "text-muted-foreground"}`}>
                         STEP {step.number}
                     </div>
                     <h3 className="text-xl font-bold text-foreground mb-2">{step.title}</h3>
                     <p className="text-muted-foreground leading-relaxed">{step.description}</p>
                 </div>
             </div>
-            {index < steps.length - 1 && (
+            {index % 2 === 0 && (
                 <div className="hidden lg:block absolute -right-8 top-1/2 transform -translate-y-1/2 z-10">
                     <ArrowRight className={`w-6 h-6 ${isActive ? "text-green-500" : "text-gray-300"}`} />
                 </div>
@@ -76,13 +76,7 @@ export default function HowItWorksSection() {
         return () => observer.disconnect();
     }, []);
 
-    useEffect(() => {
-        if (!isVisible) return;
-        const interval = setInterval(() => {
-            setActiveStep((prev) => (prev + 1) % steps.length);
-        }, 3000);
-        return () => clearInterval(interval);
-    }, [isVisible]);
+
 
     return (
         <section ref={sectionRef} className="py-24 bg-background">
@@ -105,9 +99,9 @@ export default function HowItWorksSection() {
                         {steps.map((step, index) => (
                             <React.Fragment key={index}>
                                 <button
-                                    onClick={() => setActiveStep(index)}
+                                    aria-label={step.title} aria-pressed={activeStep === index} onClick={() => setActiveStep(index)}
                                     className={`w-12 h-12 rounded-full flex items-center justify-center font-bold transition-all duration-300 ${activeStep === index
-                                            ? "bg-gradient-to-r from-green-500 to-teal-500 text-white scale-110 shadow-lg"
+                                            ? "bg-primary text-primary-foreground shadow-sm"
                                             : activeStep > index
                                                 ? "bg-primary/10 text-primary"
                                                 : "bg-muted text-muted-foreground"

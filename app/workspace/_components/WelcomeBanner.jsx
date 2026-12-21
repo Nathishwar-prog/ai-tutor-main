@@ -1,20 +1,21 @@
 "use client";
 
 import React, { useContext } from "react";
-import NotificationBell from "./NotificationBell";
+
 import { UserDetailContext } from "../../../context/UserDetailContext";
-import { useUser } from "@clerk/nextjs";
+import { useIdentity } from "@/components/account";
 import { Sparkles } from "lucide-react";
 
 function WelcomeBanner() {
-  const { user } = useUser();
+  const { user } = useIdentity();
   const { userDetail } = useContext(UserDetailContext) || {};
-  const firstName = userDetail?.name?.split(" ")[0] || user?.firstName || "Learner";
+  const firstName =
+    userDetail?.name?.split(" ")[0] || user?.firstName || "Learner";
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-r from-card via-card to-primary/10 p-6 sm:p-8 mb-6 shadow-xs">
+    <div className="mb-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
               Welcome back, {firstName}
@@ -23,13 +24,6 @@ function WelcomeBanner() {
               <Sparkles className="w-3 h-3" /> Ready to learn
             </span>
           </div>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Pick up your last lesson or explore a new course.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3 self-end sm:self-center">
-          <NotificationBell />
         </div>
       </div>
     </div>

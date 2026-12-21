@@ -12,23 +12,24 @@ import AILearningInsights from "./_components/AILearningInsights";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { 
-  Loader2, 
-  AlertCircle, 
-  RefreshCw, 
-  BookOpen, 
-  Plus, 
-  Trophy, 
-  Star, 
-  Award, 
+import {
+  Loader2,
+  AlertCircle,
+  RefreshCw,
+  BookOpen,
+  Plus,
+  Trophy,
+  Star,
+  Award,
   Target,
   BrainCircuit,
   HelpCircle,
   Lightbulb,
   Compass,
-  ArrowRight
+  ArrowRight,
 } from "lucide-react";
 import AddNewCourseDialog from "./_components/AddNewCourseDialog";
+import { useLearning } from "../../context/LearningContext";
 import LearningStreak from "./_components/LearningStreak";
 import { OnboardingTour } from "@/components/ui/onboarding-tour";
 import { useDashboard } from "../../context/DashboardContext";
@@ -37,11 +38,11 @@ import Link from "next/link";
 
 function AchievementsSection({ achievements, loading }) {
   const achievementIcons = {
-    "first_course": <BookOpen className="w-5 h-5 text-amber-500" />,
-    "quiz_master": <Target className="w-5 h-5 text-indigo-500" />,
-    "streak_7": <Star className="w-5 h-5 text-amber-500 fill-amber-500" />,
-    "streak_30": <Trophy className="w-5 h-5 text-amber-500" />,
-    "course_completed": <Award className="w-5 h-5 text-emerald-500" />
+    first_course: <BookOpen className="w-5 h-5 text-amber-500" />,
+    quiz_master: <Target className="w-5 h-5 text-indigo-500" />,
+    streak_7: <Star className="w-5 h-5 text-amber-500 fill-amber-500" />,
+    streak_30: <Trophy className="w-5 h-5 text-amber-500" />,
+    course_completed: <Award className="w-5 h-5 text-emerald-500" />,
   };
 
   if (loading) {
@@ -67,7 +68,9 @@ function AchievementsSection({ achievements, loading }) {
             <Trophy className="w-4 h-4 text-amber-500" />
             Your Achievements
           </h2>
-          <p className="text-xs text-muted-foreground">Milestones unlocked along your path</p>
+          <p className="text-xs text-muted-foreground">
+            Milestones unlocked along your path
+          </p>
         </div>
         <span className="text-xs font-semibold text-muted-foreground bg-secondary px-2.5 py-1 rounded-full border border-border/50">
           {achievements.length} unlocked
@@ -76,16 +79,22 @@ function AchievementsSection({ achievements, loading }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {achievements.map((achievement, index) => (
-          <div 
-            key={achievement.id || index} 
+          <div
+            key={achievement.id || index}
             className="bg-card border border-border/80 rounded-xl p-3.5 flex items-center gap-3.5 hover:border-amber-500/30 transition-colors shadow-xs"
           >
             <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
-              {achievementIcons[achievement.achievementType] || <Trophy className="w-5 h-5 text-amber-500" />}
+              {achievementIcons[achievement.achievementType] || (
+                <Trophy className="w-5 h-5 text-amber-500" />
+              )}
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-xs text-foreground truncate">{achievement.achievementName}</h3>
-              <p className="text-[11px] text-muted-foreground truncate">{achievement.description}</p>
+              <h3 className="font-semibold text-xs text-foreground truncate">
+                {achievement.achievementName}
+              </h3>
+              <p className="text-xs text-muted-foreground break-words">
+                {achievement.description}
+              </p>
               {achievement.points > 0 && (
                 <span className="inline-flex items-center text-[10px] font-semibold text-amber-600 dark:text-amber-400 mt-0.5">
                   <Star className="w-2.5 h-2.5 mr-1 fill-current" />
@@ -103,16 +112,16 @@ function AchievementsSection({ achievements, loading }) {
 function DashboardSkeleton() {
   return (
     <div className="space-y-6">
-      <Skeleton className="h-24 w-full rounded-xl" />
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-8 space-y-6">
-          <Skeleton className="h-64 rounded-xl" />
-          <Skeleton className="h-80 rounded-xl" />
-        </div>
-        <div className="lg:col-span-4 space-y-6">
-          <Skeleton className="h-56 rounded-xl" />
-          <Skeleton className="h-44 rounded-xl" />
-        </div>
+      <Skeleton className="h-10 w-64 rounded-xl" />
+      <Skeleton className="h-40 rounded-xl" />
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-24 rounded-xl" />
+        ))}
+      </div>
+      <div className="grid gap-5 md:grid-cols-2">
+        <Skeleton className="h-56 rounded-xl" />
+        <Skeleton className="h-56 rounded-xl" />
       </div>
     </div>
   );
@@ -127,7 +136,8 @@ function DashboardError({ error, onRetry }) {
           Failed to Load Dashboard
         </h3>
         <p className="text-xs text-muted-foreground mb-4 max-w-sm">
-          {error || "Something went wrong while loading your dashboard. Please try again."}
+          {error ||
+            "Something went wrong while loading your dashboard. Please try again."}
         </p>
         <Button onClick={onRetry} variant="outline" size="sm" className="gap-2">
           <RefreshCw className="h-3.5 w-3.5" />
@@ -144,23 +154,25 @@ function Workspace() {
 
   const enrolledCourses = data?.courses?.enrolled || [];
   const userCourses = data?.courses?.created || [];
-  const achievements = data?.achievements || [];
+  const { feed } = useLearning();
+  const achievements = feed?.achievements ?? data?.achievements ?? [];
   const progress = data?.progress || null;
   const recentActivity = data?.recentActivity || [];
   const isOnboarded = data?.user?.isOnboarded ?? true;
 
   useEffect(() => {
     if (isReady && !isOnboarded) {
-      setTimeout(() => setShowOnboarding(true), 500);
+      const timer = setTimeout(() => setShowOnboarding(true), 500);
+      return () => clearTimeout(timer);
     }
   }, [isReady, isOnboarded]);
 
   const handleOnboardingComplete = async () => {
     setShowOnboarding(false);
     try {
-      await axios.patch('/api/user', { isOnboarded: true });
+      await axios.patch("/api/user", { isOnboarded: true });
     } catch (err) {
-      console.error('Error updating onboarding status:', err);
+      console.error("Error updating onboarding status:", err);
     }
   };
 
@@ -181,141 +193,139 @@ function Workspace() {
 
       <WelcomeBanner />
 
-      {/* Modern 2-Column Responsive Dashboard */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        {/* LEFT / PRIMARY STREAM (8 Cols) */}
-        <div className="lg:col-span-8 space-y-8">
-          
-          {/* Continue Learning Section */}
-          <section>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-lg font-bold tracking-tight text-foreground">
-                  Continue Learning
-                </h2>
-                <p className="text-xs text-muted-foreground">Pick up where you left off</p>
-              </div>
+      <div className="space-y-7">
+        <AILearningInsights hasCourses={enrolledCourses.length > 0} />
+        <ProgressDashboard
+          progress={progress}
+          recentActivity={recentActivity}
+        />
+        {/* Continue Learning Section */}
+        <section>
+          <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-foreground">
+                Continue Learning
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                View your roadmap and progress
+              </p>
+            </div>
 
-              <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={refresh}
+                disabled={loading}
+                className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground gap-1.5"
+                title="Refresh dashboard data"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+                />
+                <span>Refresh</span>
+              </Button>
+            </div>
+          </div>
+
+          {enrolledCourses.length === 0 ? (
+            <Card className="border-dashed border-border/80 bg-muted/10">
+              <CardContent className="flex flex-col items-center justify-center py-8 text-center">
+                <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center mb-2.5 text-muted-foreground">
+                  <BookOpen className="h-5 w-5" />
+                </div>
+                <h3 className="font-semibold text-sm text-foreground">
+                  No enrolled courses yet
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5 mb-3.5 max-w-xs">
+                  Once you enroll, your courses and roadmaps will appear here.
+                </p>
                 <Button
-                  variant="ghost"
+                  asChild
                   size="sm"
-                  onClick={refresh}
-                  disabled={loading}
-                  className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground gap-1.5"
-                  title="Refresh dashboard data"
+                  variant="outline"
+                  className="text-xs gap-1.5"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-                  <span>Refresh</span>
-                </Button>
-              </div>
-            </div>
-
-            {loading && !data ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[0, 1].map((i) => (
-                  <Skeleton key={i} className="h-64 rounded-xl" />
-                ))}
-              </div>
-            ) : enrolledCourses.length === 0 ? (
-              <Card className="border-dashed border-border/80 bg-muted/10">
-                <CardContent className="flex flex-col items-center justify-center py-8 text-center">
-                  <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center mb-2.5 text-muted-foreground">
-                    <BookOpen className="h-5 w-5" />
-                  </div>
-                  <h3 className="font-semibold text-sm text-foreground">No enrolled courses yet</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5 mb-3.5 max-w-xs">
-                    Explore our AI-generated curriculum catalog to begin your journey.
-                  </p>
                   <Link href="/workspace/explore">
-                    <Button size="sm" variant="outline" className="text-xs gap-1.5">
-                      <Compass className="h-3.5 w-3.5" />
-                      Browse Courses
-                    </Button>
+                    <Compass className="h-3.5 w-3.5" />
+                    Browse Courses
                   </Link>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {enrolledCourses.map((course, index) => (
-                  <EnrollCourseCard
-                    course={course?.courses}
-                    enrollCourse={course?.enrollCourse}
-                    key={course?.enrollCourse?.id || index}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-
-          {/* AI Intelligence Insights */}
-          <AILearningInsights />
-
-          {/* Overall Learning Metrics */}
-          <ProgressDashboard
-            progress={progress}
-            recentActivity={recentActivity}
-            loading={loading && !data}
-          />
-
-          {/* Recommended Next Courses */}
-          <RecommendedCourses enrolledCourses={enrolledCourses} />
-
-          {/* Weak Concepts Reinforcement */}
-          <WeakConceptsIndicator enrolledCourses={enrolledCourses} />
-
-          {/* Achievements Showcase */}
-          <AchievementsSection achievements={achievements} loading={loading && !data} />
-
-          {/* Your Created Courses */}
-          <section className="pt-2">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-lg font-bold tracking-tight text-foreground">
-                  Your Created Courses
-                </h2>
-                <p className="text-xs text-muted-foreground">Courses authored and generated by you</p>
-              </div>
-              <AddNewCourseDialog>
-                <Button size="sm" variant="outline" className="h-8 text-xs gap-1">
-                  <Plus className="h-3.5 w-3.5" />
-                  New Course
                 </Button>
-              </AddNewCourseDialog>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5">
+              {enrolledCourses.map((course, index) => (
+                <EnrollCourseCard
+                  course={course?.courses}
+                  enrollCourse={course?.enrollCourse}
+                  key={course?.enrollCourse?.id || index}
+                />
+              ))}
             </div>
+          )}
+        </section>
 
-            {userCourses.length === 0 ? (
-              <Card className="border-dashed border-border/80 bg-muted/10">
-                <CardContent className="flex flex-col items-center justify-center py-8 text-center">
-                  <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center mb-2.5 text-muted-foreground">
-                    <Plus className="h-5 w-5" />
-                  </div>
-                  <h3 className="font-semibold text-sm text-foreground">No custom courses authored</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5 mb-3.5 max-w-xs">
-                    Generate custom curriculum tailored to your specific goals.
-                  </p>
-                  <AddNewCourseDialog>
-                    <Button size="sm" className="text-xs gap-1.5">
-                      <Plus className="h-3.5 w-3.5" />
-                      Create Course
-                    </Button>
-                  </AddNewCourseDialog>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {userCourses.map((course, index) => (
-                  <CourseCard course={course} key={course.cid || index} />
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
+        {/* Your Created Courses */}
+        <section className="pt-2">
+          <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-foreground">
+                Your Created Courses
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Courses authored and generated by you
+              </p>
+            </div>
+            <AddNewCourseDialog>
+              <Button size="sm" variant="outline" className="h-8 text-xs gap-1">
+                <Plus className="h-3.5 w-3.5" />
+                New Course
+              </Button>
+            </AddNewCourseDialog>
+          </div>
 
-        {/* RIGHT / UTILITY RAIL (4 Cols) */}
-        <div className="lg:col-span-4 space-y-6">
-          
+          {userCourses.length === 0 ? (
+            <Card className="border-dashed border-border/80 bg-muted/10">
+              <CardContent className="flex flex-col items-center justify-center py-8 text-center">
+                <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center mb-2.5 text-muted-foreground">
+                  <Plus className="h-5 w-5" />
+                </div>
+                <h3 className="font-semibold text-sm text-foreground">
+                  No custom courses authored
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5 mb-3.5 max-w-xs">
+                  Generate custom curriculum tailored to your specific goals.
+                </p>
+                <AddNewCourseDialog>
+                  <Button size="sm" className="text-xs gap-1.5">
+                    <Plus className="h-3.5 w-3.5" />
+                    Create Course
+                  </Button>
+                </AddNewCourseDialog>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5">
+              {userCourses.map((course, index) => (
+                <CourseCard course={course} key={course.cid || index} />
+              ))}
+            </div>
+          )}
+        </section>
+        {/* Recommended Next Courses */}
+        <RecommendedCourses enrolledCourses={enrolledCourses} />
+
+        {/* Weak Concepts Reinforcement */}
+        <WeakConceptsIndicator enrolledCourses={enrolledCourses} />
+
+        {/* Achievements Showcase */}
+        <AchievementsSection
+          achievements={achievements}
+          loading={loading && !data}
+        />
+
+        <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
           {/* Pomodoro Focus Timer */}
           <StudyTimer />
 
@@ -338,8 +348,12 @@ function Workspace() {
                       <HelpCircle className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">Doubt Clarification</p>
-                      <p className="text-[10px] text-muted-foreground">Instant conceptual answers</p>
+                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">
+                        Doubt Clarification
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        Instant conceptual answers
+                      </p>
                     </div>
                   </div>
                   <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
@@ -353,8 +367,12 @@ function Workspace() {
                       <BrainCircuit className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">AI Quiz Generator</p>
-                      <p className="text-[10px] text-muted-foreground">Test knowledge retention</p>
+                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">
+                        AI Quiz Generator
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        Test knowledge retention
+                      </p>
                     </div>
                   </div>
                   <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
@@ -368,8 +386,12 @@ function Workspace() {
                       <Lightbulb className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">Project Guidance</p>
-                      <p className="text-[10px] text-muted-foreground">Real-world build roadmaps</p>
+                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">
+                        Project Guidance
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        Real-world build roadmaps
+                      </p>
                     </div>
                   </div>
                   <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />

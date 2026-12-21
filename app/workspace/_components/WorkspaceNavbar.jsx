@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { UserButton } from "@clerk/nextjs";
+import NotificationBell from "./NotificationBell";
+import { AccountMenu } from "@/components/account";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { 
@@ -29,9 +30,9 @@ import GlobalThemeToggle from "../../_components/GlobalThemeToggle";
 const NavLink = ({ title, icon: Icon, path, isActive, onboardingId }) => {
   return (
     <Link
-      href={path}
+      href={path} aria-current={isActive ? "page" : undefined}
       data-onboarding={onboardingId}
-      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+      className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors ${
         isActive 
           ? "bg-primary/10 text-primary font-semibold" 
           : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
@@ -63,9 +64,9 @@ const NavDropdown = ({ label, items, pathname, icon: GroupIcon }) => {
   );
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="relative" ref={dropdownRef} onKeyDown={e=>{ if(e.key==="Escape"){setIsOpen(false); dropdownRef.current.querySelector("button").focus();} }} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)) setIsOpen(false);}}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}
         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
           hasActiveItem 
             ? "bg-primary/10 text-primary font-semibold" 
@@ -118,7 +119,7 @@ const CreateCourseButton = () => {
         className="gap-1.5 font-semibold shadow-xs"
       >
         <Plus className="h-4 w-4" />
-        <span className="hidden sm:inline">Create Course</span>
+        <span className="inline">Create Course</span>
       </Button>
     </AddNewCourseDialog>
   );
@@ -155,27 +156,26 @@ export default function WorkspaceNavbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-background/85 backdrop-blur-md transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between">
+    <header onKeyDown={e=>{if(e.key==="Escape" && mobileMenuOpen){setMobileMenuOpen(false); document.getElementById("workspace-toggle")?.focus();}}} className="shrink-0 sticky top-0 z-40 w-full border-b border-border/70 bg-background/85 backdrop-blur-md transition-colors">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3">Skip to content</a>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         
         {/* LEFT: Brand + Desktop Links */}
         <div className="flex items-center gap-6">
           <Link href="/workspace" className="flex items-center gap-2.5 group">
-            <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground shadow-xs group-hover:scale-105 transition-transform">
-              <Sparkles className="h-4 w-4" />
-            </div>
+            <img src="/knowgrow.svg" alt="" width="40" height="40" className="size-10 shrink-0 rounded-lg ring-1 ring-black/5 transition-transform group-hover:scale-105" />
             <div className="flex items-center gap-1.5">
               <span className="text-base font-bold tracking-tight text-foreground">
                 KnowGrow
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-primary/10 text-primary border border-primary/20">
+              <span className="hidden sm:inline text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-primary/10 text-primary border border-primary/20">
                 AI
               </span>
             </div>
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-1">
             {coreNavItems.map(item => (
               <NavLink 
                 key={item.path} 
@@ -203,31 +203,25 @@ export default function WorkspaceNavbar() {
         </div>
 
         {/* RIGHT: Actions & User Button */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1 sm:gap-2">
           <div className="hidden sm:flex items-center gap-2">
             <CreateCourseButton />
             <div className="h-4 w-px bg-border/60 mx-1" />
             <GlobalThemeToggle />
           </div>
 
-          <div className="flex items-center pl-1 sm:pl-2">
-            <UserButton 
-              afterSignOutUrl="/"
-              appearance={{
-                elements: {
-                  userButtonAvatarBox: "h-8 w-8 border border-border/80 hover:border-primary transition-colors"
-                }
-              }}
-            />
+          <NotificationBell />
+          <div className="flex items-center">
+            <AccountMenu />
           </div>
 
           {/* Mobile Menu Trigger */}
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden h-9 w-9 text-muted-foreground"
+            className="xl:hidden h-9 w-9 text-muted-foreground"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle navigation menu"
+            id="workspace-toggle" aria-expanded={mobileMenuOpen} aria-controls={mobileMenuOpen ? "workspace-menu" : undefined} aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
@@ -236,7 +230,7 @@ export default function WorkspaceNavbar() {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-border/80 bg-background/95 backdrop-blur-xl px-4 py-5 animate-in slide-in-from-top-2 duration-200">
+        <div id="workspace-menu" onClick={e=>{if(e.target.closest("a"))setMobileMenuOpen(false);}} className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain xl:hidden border-b border-border/80 bg-background/95 backdrop-blur-xl px-4 py-5 animate-in slide-in-from-top-2 duration-200">
           <div className="flex flex-col gap-4">
             <CreateCourseButton />
 

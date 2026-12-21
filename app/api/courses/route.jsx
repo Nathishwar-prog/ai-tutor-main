@@ -1,7 +1,7 @@
 import { coursesTable } from "../../../config/schema";
 import { db } from "../../../config/db";
 import { desc, eq, sql, and, getTableColumns } from "drizzle-orm";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/session";
 import { apiResponse, successResponse, errorResponse, serialize, safeParseJson } from "../../../lib/api-utils";
 import { CourseSchema } from "../../../lib/schemas";
 
@@ -22,7 +22,7 @@ export async function GET(req) {
         })
         .from(coursesTable)
         .where(sql`${coursesTable.courseContent}::jsonb != '{}'::jsonb`)
-        .limit(50);
+        .orderBy(desc(coursesTable.id)).limit(50);
 
       if (searchQuery && searchQuery.trim() !== "") {
         const terms = searchQuery.trim().split(/\s+/).filter(t => t.length > 0);
@@ -78,7 +78,7 @@ export async function GET(req) {
       return successResponse(serialize(courseData));
     }
 
-    if (!user?.primaryEmailAddress?.emailAddress) {
+    if (!user?.ownerEmail) {
       return errorResponse("User not authenticated", 401);
     }
 
@@ -88,7 +88,7 @@ export async function GET(req) {
         hasContent: sql`CASE WHEN ${coursesTable.courseContent}::jsonb != '{}'::jsonb THEN true ELSE false END`
       })
       .from(coursesTable)
-      .where(eq(coursesTable.userEmail, user.primaryEmailAddress.emailAddress))
+      .where(eq(coursesTable.userEmail, user.ownerEmail))
       .orderBy(desc(coursesTable.id))
       .limit(100);
 

@@ -1,40 +1,19 @@
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "./session";
 
-const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || "").split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
-
-export async function isAdmin() {
-  const { userId } = await auth();
-  if (!userId) return false;
-  
-  const user = await currentUser();
-  if (!user?.emailAddresses?.[0]?.emailAddress) return false;
-  
-  const email = user.emailAddresses[0].emailAddress.toLowerCase();
-  return ADMIN_EMAILS.includes(email);
-}
+const admins = (process.env.ADMIN_EMAILS || "").split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
 
 export async function getAdminUser() {
-  const { userId } = await auth();
-  if (!userId) return null;
-  
   const user = await currentUser();
-  if (!user?.emailAddresses?.[0]?.emailAddress) return null;
-  
-  const email = user.emailAddresses[0].emailAddress.toLowerCase();
-  if (!ADMIN_EMAILS.includes(email)) return null;
-  
-  return {
-    id: userId,
-    email: email,
-    name: user.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : email,
-    imageUrl: user.imageUrl
-  };
+  if (!user || !admins.includes(user.email)) return null;
+  return { id: user.id, email: user.email, name: user.name, imageUrl: user.avatar };
+}
+
+export async function isAdmin() {
+  return Boolean(await getAdminUser());
 }
 
 export async function requireAdmin() {
   const admin = await getAdminUser();
-  if (!admin) {
-    throw new Error("Unauthorized: Admin access required");
-  }
+  if (!admin) throw new Error("Unauthorized: Admin access required");
   return admin;
 }

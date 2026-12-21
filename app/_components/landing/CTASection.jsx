@@ -66,7 +66,7 @@ export default function CTASection() {
                     </div>
 
                     <p className={`text-green-200 text-sm mt-6 transition-all duration-700 delay-400 ${isVisible ? "opacity-100" : "opacity-0"}`}>
-                        14-day free trial · No credit card required · Cancel anytime
+                        Create three courses free · No credit card required
                     </p>
                 </div>
             </div>

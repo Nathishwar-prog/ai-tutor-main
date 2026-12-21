@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 
 export default function CommunitySupport() {
   const faqItems = [
-    { q: "How do I reset my password?", a: "You can reset your account credentials through Clerk authentication by clicking 'Forgot Password' on the sign-in modal." },
+    { q: "How do I reset my password?", a: "You can reset your account credentials by choosing 'Forgot password' on the sign-in page and verifying your email." },
     { q: "Can I access my generated courses offline?", a: "An active internet connection is currently required to fetch dynamic content, stream videos, and synchronize chapter progress." },
     { q: "How does the AI personalization model work?", a: "Our recommendation gate and cognitive confidence algorithms observe completion speed, confidence feedback, and quiz results to reinforce weak concepts." },
     { q: "How do I upgrade to KnowGrow Pro?", a: "Visit the Membership Pricing page or the Upgrade Accelerator in your workspace settings to activate unlimited course generation." },

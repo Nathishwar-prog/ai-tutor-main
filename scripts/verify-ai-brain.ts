@@ -32,7 +32,7 @@ async function testConnection() {
 
     // Fake payload to test auth
     const payload = {
-        clerkUserId: 'test-user',
+        accountId: 'test-user',
         email: 'test@example.com'
     };
 

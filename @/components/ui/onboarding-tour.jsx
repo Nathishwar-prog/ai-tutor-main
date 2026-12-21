@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { X, ArrowRight, Sparkles, BookOpen, HelpCircle, BrainCircuit } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { ArrowRight, Sparkles, BookOpen, HelpCircle, BrainCircuit } from "lucide-react";
 import { Button } from "./button";
 import { cn } from "../../lib/utils";
 
@@ -18,7 +19,7 @@ const tourSteps = [
     type: "highlight",
     selector: '[data-onboarding="create-course"]',
     title: "Create Your Course",
-    description: "Click here to generate personalized courses on any topic using AI.",
+    description: "Choose Create Course in the navigation menu to build a syllabus on any topic.",
     icon: BookOpen,
     position: "bottom",
   },
@@ -90,7 +91,7 @@ function TooltipCard({ step, currentStep, totalSteps, onNext, onSkip, targetRect
   const Icon = step.icon;
   
   const getPosition = () => {
-    if (!targetRect || step.type === "modal") {
+    if (!targetRect || step.type === "modal" || window.innerWidth < 420 || window.innerHeight < 440) {
       return {
         position: "fixed",
         top: "50%",
@@ -124,24 +125,24 @@ function TooltipCard({ step, currentStep, totalSteps, onNext, onSkip, targetRect
   };
 
   return (
-    <div
+    <Dialog.Content
       className={cn(
-        "z-[9999] w-80 bg-card border border-border rounded-2xl shadow-2xl p-6 animate-in fade-in zoom-in-95 duration-300",
+        "fixed z-[9999] max-h-[90dvh] overflow-y-auto max-w-[calc(100vw-2rem)] w-80 bg-card border border-border rounded-2xl shadow-2xl p-6 animate-in fade-in zoom-in-95 duration-300",
         step.type === "modal" && "w-96"
       )}
       style={getPosition()}
     >
-      <div className="flex items-start gap-4">
-        <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center text-white shadow-lg">
+      <div className="flex flex-col min-[420px]:flex-row items-start gap-4">
+        <div className="flex-shrink-0 w-12 h-12 bg-primary rounded-xl flex items-center justify-center text-primary-foreground shadow-lg">
           <Icon className="w-6 h-6" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-bold text-lg text-foreground">{step.title}</h3>
-          <p className="text-sm text-muted-foreground mt-1">{step.description}</p>
+          <Dialog.Title className="font-bold text-lg text-foreground">{step.title}</Dialog.Title>
+          <Dialog.Description aria-live="polite" className="text-sm text-muted-foreground mt-1">{step.description}</Dialog.Description>
         </div>
       </div>
 
-      <div className="flex items-center justify-between mt-6 pt-4 border-t border-border">
+      <div className="flex flex-wrap gap-3 items-center justify-between mt-6 pt-4 border-t border-border">
         <div className="flex items-center gap-1.5">
           {Array.from({ length: totalSteps }).map((_, i) => (
             <div
@@ -170,14 +171,14 @@ function TooltipCard({ step, currentStep, totalSteps, onNext, onSkip, targetRect
           <Button
             size="sm"
             onClick={onNext}
-            className="bg-emerald-500 hover:bg-emerald-600 text-white gap-1"
+            className="gap-1"
           >
             {currentStep === totalSteps - 1 ? "Finish" : "Next"}
             <ArrowRight className="w-4 h-4" />
           </Button>
         </div>
       </div>
-    </div>
+    </Dialog.Content>
   );
 }
 
@@ -192,7 +193,7 @@ export function OnboardingTour({ isOpen, onComplete }) {
       const element = document.querySelector(step.selector);
       if (element) {
         const rect = element.getBoundingClientRect();
-        setTargetRect(rect);
+        setTargetRect(rect.width && rect.height ? rect : null);
       } else {
         setTargetRect(null);
       }
@@ -233,13 +234,16 @@ export function OnboardingTour({ isOpen, onComplete }) {
   if (!isOpen) return null;
 
   return (
-    <>
-      {step.type === "highlight" ? (
+    <Dialog.Root open={isOpen} onOpenChange={open=>{if(!open) handleSkip();}}>
+      <Dialog.Portal>
+      <Dialog.Overlay className="fixed inset-0 z-[9998]">
+      {step.type === "highlight" && targetRect ? (
         <Spotlight targetRect={targetRect} />
       ) : (
         <div className="fixed inset-0 z-[9998] bg-black/75" />
       )}
       
+      </Dialog.Overlay>
       <TooltipCard
         step={step}
         currentStep={currentStep}
@@ -248,6 +252,7 @@ export function OnboardingTour({ isOpen, onComplete }) {
         onSkip={handleSkip}
         targetRect={targetRect}
       />
-    </>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

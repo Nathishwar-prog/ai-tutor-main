@@ -112,7 +112,7 @@ export default function UsersManagement() {
       name: user.name,
       email: user.email,
       age: user.age.toString(),
-      subscriptionId: user.subscriptionId || ""
+      subscriptionId: user.subscriptionId === "starter" ? "starter" : "free"
     });
     setIsDialogOpen(true);
   };
@@ -222,9 +222,9 @@ export default function UsersManagement() {
                         </div>
                       </td>
                       <td className="p-3">
-                        {user.subscriptionId ? (
+                        {user.subscriptionId === "starter" ? (
                           <Badge className="bg-green-100 text-green-800">
-                            Active
+                            Starter
                           </Badge>
                         ) : (
                           <Badge variant="secondary">Free</Badge>
@@ -279,13 +279,9 @@ export default function UsersManagement() {
             <div>
               <Label htmlFor="email">Email</Label>
               <Input
-                id="email"
+                id="email" readOnly
                 type="email"
                 value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
-                required
               />
             </div>
             <div>
@@ -301,14 +297,13 @@ export default function UsersManagement() {
               />
             </div>
             <div>
-              <Label htmlFor="subscriptionId">Subscription ID (Optional)</Label>
-              <Input
-                id="subscriptionId"
+              <Label htmlFor="subscriptionId">Learning plan</Label>
+              <select id="subscriptionId" className="h-10 w-full rounded-lg border bg-card px-3"
                 value={formData.subscriptionId}
-                onChange={(e) =>
-                  setFormData({ ...formData, subscriptionId: e.target.value })
-                }
-              />
+                onChange={e => setFormData({ ...formData, subscriptionId: e.target.value })}>
+                <option value="free">Free</option>
+                <option value="starter">Starter</option>
+              </select>
             </div>
             <div className="flex gap-2 justify-end">
               <Button

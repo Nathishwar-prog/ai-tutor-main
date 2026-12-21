@@ -1,6 +1,3 @@
-import {
-  ClerkProvider,
-} from '@clerk/nextjs'
 import Provider  from './provider'
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -18,20 +15,13 @@ const geistMono = Geist_Mono({
 
 export const metadata = {
   title: "KnowGrow",
+  icons: { icon: "/knowgrow.svg" },
   description: "Build a personalized engineering course with guided lessons, quizzes and AI tutoring.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <ClerkProvider
-      dynamic
-      appearance={{
-        elements: {
-          formButtonPrimary: 'bg-primary hover:bg-primary/90',
-        }
-      }}
-    >
-      <html lang="en" suppressHydrationWarning className="min-h-full">
+    <html lang="en" suppressHydrationWarning className="min-h-full">
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen`}
         >
@@ -41,6 +31,6 @@ export default function RootLayout({ children }) {
         <Toaster/>
         </body>
       </html>
-    </ClerkProvider>
+
   );
 }

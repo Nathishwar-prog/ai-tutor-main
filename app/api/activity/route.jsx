@@ -1,64 +1,32 @@
+import { announce } from "../../../lib/learning/live.mjs";
+import { database } from "../../../lib/auth/database.mjs";
+import { recordPractice } from "../../../lib/learning/activity.mjs";
 import { userActivityTable } from "../../../config/schema";
 import { db } from "../../../config/db";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/session";
 import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { z } from "zod";
-
-const ActivitySchema = z.object({
-  actionType: z.enum(['enroll', 'chapter_complete', 'quiz_complete', 'course_complete', 'quiz_create']),
-  title: z.string().min(1).max(500),
-  entityId: z.string().optional(),
-  entityType: z.enum(['course', 'chapter', 'quiz']).optional(),
-  metadata: z.object({}).passthrough().optional()
-});
 
 export async function POST(req) {
-  try {
-    const user = await currentUser();
-
-    if (!user?.primaryEmailAddress?.emailAddress) {
-      return NextResponse.json({ error: "User not authenticated" }, { status: 401 });
-    }
-
-    const body = await req.json();
-    const validation = ActivitySchema.safeParse(body);
-
-    if (!validation.success) {
-      return NextResponse.json({ error: "Invalid activity data" }, { status: 400 });
-    }
-
-    const { actionType, title, entityId, entityType, metadata } = validation.data;
-    const userEmail = user.primaryEmailAddress.emailAddress;
-
-    const result = await db.insert(userActivityTable).values({
-      userEmail,
-      actionType,
-      title,
-      entityId: entityId || null,
-      entityType: entityType || null,
-      metadata: metadata || null
-    }).returning({ id: userActivityTable.id });
-
-    return NextResponse.json({ success: true, activityId: result[0]?.id });
-  } catch (error) {
-    console.error("[API /activity POST] Error:", error);
-    return NextResponse.json(
-      { success: false, error: "Failed to log activity." },
-      { status: 500 }
-    );
+  const user = await currentUser();
+  if (!user) return NextResponse.json({error:"Unauthorized"},{status:401});
+  const body = await req.json().catch(() => null);
+  if (!body || !await recordPractice(database,user,body)) {
+    return NextResponse.json({error:"Invalid or incomplete activity"},{status:400});
   }
+  announce(user.id);
+  return NextResponse.json({success:true});
 }
 
 export async function GET(req) {
   try {
     const user = await currentUser();
 
-    if (!user?.primaryEmailAddress?.emailAddress) {
+    if (!user?.ownerEmail) {
       return NextResponse.json({ error: "User not authenticated" }, { status: 401 });
     }
 
-    const userEmail = user.primaryEmailAddress.emailAddress;
+    const userEmail = user.ownerEmail;
     const { searchParams } = new URL(req.url);
     const limit = Math.min(parseInt(searchParams.get('limit') || '10'), 50);
 

@@ -19,6 +19,7 @@ export async function GET(req) {
         id: usersTable.id,
         name: usersTable.name,
         email: usersTable.email,
+        loginEmail: sql`(SELECT email FROM auth_accounts a WHERE a.user_id = ${usersTable.id})`,
         age: usersTable.age,
         subscriptionId: usersTable.subscriptionId,
         isOnboarded: usersTable.isOnboarded
@@ -30,7 +31,8 @@ export async function GET(req) {
       query = query.where(
         or(
           like(usersTable.name, `%${search}%`),
-          like(usersTable.email, `%${search}%`)
+          like(usersTable.email, `%${search}%`),
+          sql`EXISTS (SELECT 1 FROM auth_accounts a WHERE a.user_id = ${usersTable.id} AND a.email ILIKE ${"%"+search+"%"})`
         )
       );
     }
@@ -56,6 +58,7 @@ export async function GET(req) {
 
         return {
           ...user,
+          email: user.loginEmail || user.email,
           coursesCreated: coursesCreated?.count || 0,
           enrolledCourses: enrollments?.count || 0,
           quizzesCreated: quizzes?.count || 0
@@ -82,7 +85,7 @@ export async function PUT(req) {
   try {
     await requireAdmin();
 
-    const { id, name, email, age, subscriptionId } = await req.json();
+    const { id, name, age, subscriptionId } = await req.json();
 
     if (!id) {
       return NextResponse.json({ success: false, error: "User ID is required" }, { status: 400 });
@@ -90,9 +93,14 @@ export async function PUT(req) {
 
     const updateData = {};
     if (name) updateData.name = name;
-    if (email) updateData.email = email;
+    // Sign-in email changes require verification in account settings.
     if (age) updateData.age = age;
-    if (subscriptionId !== undefined) updateData.subscriptionId = subscriptionId;
+    if (subscriptionId !== undefined) {
+      if (!["free", "starter"].includes(subscriptionId)) {
+        return NextResponse.json({ success: false, error: "Unknown plan" }, { status: 400 });
+      }
+      updateData.subscriptionId = subscriptionId;
+    }
 
     const result = await db
       .update(usersTable)
