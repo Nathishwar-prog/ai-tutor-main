@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { UserButton } from "@clerk/nextjs";
-import { useTheme } from "next-themes";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { 
@@ -11,16 +10,9 @@ import {
   Compass, 
   FileQuestion, 
   PencilRulerIcon, 
-  BookOpen, 
-  WalletCards, 
-  UserCircle2Icon,
   BrainCircuit, 
   Lightbulb, 
   HelpCircle, 
-  BarChart3,
-  Code, 
-  Sun, 
-  Moon,
   ChevronDown,
   Sparkles,
   FileText,
@@ -31,90 +23,84 @@ import {
 } from "lucide-react";
 import { Button } from "../../../@/components/ui/button";
 import AddNewCourseDialog from "./AddNewCourseDialog";
+import GlobalThemeToggle from "../../_components/GlobalThemeToggle";
 
-// --- Sub-component: NavDropdownItem ---
-const NavDropdownItem = ({ title, icon: Icon, path, isActive, onClick }) => {
-  return (
-    <Link
-      href={path}
-      onClick={onClick}
-      className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-all duration-200 rounded-lg ${
-        isActive 
-          ? "bg-primary/10 text-primary shadow-sm" 
-          : "text-muted-foreground hover:bg-accent hover:text-foreground"
-      }`}
-    >
-      <Icon className={`h-4.5 w-4.5 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
-      <span>{title}</span>
-      {isActive && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-primary" />}
-    </Link>
-  );
-};
-
-// --- Sub-component: DirectNavItem ---
-const DirectNavItem = ({ title, icon: Icon, path, isActive, onboardingId }) => {
+// --- Sub-component: NavLink ---
+const NavLink = ({ title, icon: Icon, path, isActive, onboardingId }) => {
   return (
     <Link
       href={path}
       data-onboarding={onboardingId}
-      className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-300 ${
+      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
         isActive 
-          ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" 
-          : "text-muted-foreground hover:bg-accent hover:text-foreground"
+          ? "bg-primary/10 text-primary font-semibold" 
+          : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
       }`}
     >
-      <Icon className="h-4 w-4" />
-      <span className="hidden lg:inline">{title}</span>
+      {Icon && <Icon className="h-4 w-4" />}
+      <span>{title}</span>
     </Link>
   );
 };
 
-// --- Sub-component: WorkspaceNavDropdown (with Hover) ---
-const WorkspaceNavDropdown = ({ label, items, pathname }) => {
+// --- Sub-component: NavDropdown ---
+const NavDropdown = ({ label, items, pathname, icon: GroupIcon }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const timeoutRef = useRef(null);
+  const dropdownRef = useRef(null);
 
-  const handleMouseEnter = () => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setIsOpen(true);
-  };
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
-  const handleMouseLeave = () => {
-    timeoutRef.current = setTimeout(() => {
-      setIsOpen(false);
-    }, 150);
-  };
-
-  const hasActiveItem = items.some(item => pathname === item.path || (item.path !== '/workspace' && pathname.startsWith(item.path)));
+  const hasActiveItem = items.some(item => 
+    pathname === item.path || (item.path !== '/workspace' && pathname.startsWith(item.path))
+  );
 
   return (
-    <div 
-      className="relative" 
-      onMouseEnter={handleMouseEnter} 
-      onMouseLeave={handleMouseLeave}
-    >
+    <div className="relative" ref={dropdownRef}>
       <button
-        className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all duration-300 ${
+        onClick={() => setIsOpen(!isOpen)}
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
           hasActiveItem 
-            ? "bg-primary/5 text-primary" 
-            : "text-muted-foreground hover:bg-accent hover:text-foreground"
+            ? "bg-primary/10 text-primary font-semibold" 
+            : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
         }`}
       >
-        {label}
-        <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
+        {GroupIcon && <GroupIcon className="h-4 w-4" />}
+        <span>{label}</span>
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-1 w-60 bg-background border rounded-2xl shadow-2xl p-2 z-[100] animate-in fade-in zoom-in-95 duration-200">
-          <div className="flex flex-col gap-1">
-            {items.map((item) => (
-              <NavDropdownItem 
-                key={item.path} 
-                {...item} 
-                isActive={pathname === item.path || (item.path !== '/workspace' && pathname.startsWith(item.path))}
-                onClick={() => setIsOpen(false)}
-              />
-            ))}
+        <div className="absolute top-full left-0 mt-2 w-56 rounded-xl border border-border/80 bg-popover/95 backdrop-blur-md p-1.5 shadow-md z-[100] animate-in fade-in-50 zoom-in-95">
+          <div className="flex flex-col gap-0.5">
+            {items.map((item) => {
+              const Icon = item.icon;
+              const isActive = pathname === item.path || (item.path !== '/workspace' && pathname.startsWith(item.path));
+              return (
+                <Link
+                  key={item.path}
+                  href={item.path}
+                  data-onboarding={item.onboardingId}
+                  onClick={() => setIsOpen(false)}
+                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    isActive 
+                      ? "bg-primary/10 text-primary font-semibold" 
+                      : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                  }`}
+                >
+                  <Icon className={`h-4 w-4 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
+                  <span className="flex-1">{item.title}</span>
+                  {isActive && <div className="w-1.5 h-1.5 rounded-full bg-primary" />}
+                </Link>
+              );
+            })}
           </div>
         </div>
       )}
@@ -128,9 +114,10 @@ const CreateCourseButton = () => {
     <AddNewCourseDialog>
       <Button 
         data-onboarding="create-course"
-        className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl px-4 h-10 gap-2 shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95"
+        size="sm"
+        className="gap-1.5 font-semibold shadow-xs"
       >
-        <Plus className="h-5 w-5" />
+        <Plus className="h-4 w-4" />
         <span className="hidden sm:inline">Create Course</span>
       </Button>
     </AddNewCourseDialog>
@@ -139,185 +126,163 @@ const CreateCourseButton = () => {
 
 // --- Main Component: WorkspaceNavbar ---
 export default function WorkspaceNavbar() {
-  const { theme, setTheme } = useTheme();
   const pathname = usePathname();
-  const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Close mobile menu upon navigation
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
-  const workspaceItems = [
+  const coreNavItems = [
     { title: 'Dashboard', icon: LayoutDashboard, path: '/workspace' },
     { title: 'My Learning', icon: Book, path: '/workspace/my-learning' },
-    { title: 'Explore Courses', icon: Compass, path: '/workspace/explore' },
+    { title: 'Explore', icon: Compass, path: '/workspace/explore' },
     { title: 'Quizzes', icon: FileQuestion, path: '/workspace/quizzes' },
-    { title: 'AI Tools', icon: PencilRulerIcon, path: '/workspace/ai-tools' },
   ];
 
-  const directItems = [
-    { title: 'AI Quiz', icon: BrainCircuit, path: '/workspace/ai-quiz', onboardingId: 'quiz-ai' },
-    { title: 'Project Guidance', icon: Lightbulb, path: '/workspace/project-guidance' },
+  const aiToolItems = [
+    { title: 'AI Quiz Generator', icon: BrainCircuit, path: '/workspace/ai-quiz', onboardingId: 'quiz-ai' },
     { title: 'Doubt Clarification', icon: HelpCircle, path: '/workspace/doubt-clarification', onboardingId: 'doubt-ai' },
+    { title: 'Project Guidance', icon: Lightbulb, path: '/workspace/project-guidance' },
+    { title: 'All AI Tools', icon: PencilRulerIcon, path: '/workspace/ai-tools' },
   ];
 
   const resourceItems = [
-    { title: 'Docs', icon: FileText, path: '/workspace/resources/docs' },
+    { title: 'Documentation', icon: FileText, path: '/workspace/resources/docs' },
     { title: 'References', icon: Library, path: '/workspace/resources/references' },
     { title: 'Cheatsheets', icon: Library, path: '/workspace/cheatsheet-folder' },
   ];
 
   return (
-    <header className={`sticky top-0 z-[60] w-full transition-all duration-300 ${
-      isScrolled 
-        ? "bg-background/80 backdrop-blur-xl border-b shadow-lg shadow-black/5" 
-        : "bg-background border-b"
-    }`}>
-      <div className="max-w-screen-2xl mx-auto px-4 h-16 flex items-center justify-between">
+    <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-background/85 backdrop-blur-md transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between">
         
-        {/* LEFT: Logo & Navigation */}
-        <div className="flex items-center gap-2">
-          <Link href="/workspace" className="flex items-center gap-2 group mr-4 lg:mr-8">
-            <div className="h-9 w-9 bg-primary rounded-xl flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform duration-300">
-              <Sparkles className="h-5 w-5" />
+        {/* LEFT: Brand + Desktop Links */}
+        <div className="flex items-center gap-6">
+          <Link href="/workspace" className="flex items-center gap-2.5 group">
+            <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground shadow-xs group-hover:scale-105 transition-transform">
+              <Sparkles className="h-4 w-4" />
             </div>
-            <span className="text-xl font-black tracking-tighter hidden sm:block">
-              KnowGrow
-            </span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-base font-bold tracking-tight text-foreground">
+                KnowGrow
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-primary/10 text-primary border border-primary/20">
+                AI
+              </span>
+            </div>
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-1 lg:gap-3">
-            <WorkspaceNavDropdown label="Workspace" items={workspaceItems} pathname={pathname} />
+          <nav className="hidden md:flex items-center gap-1">
+            {coreNavItems.map(item => (
+              <NavLink 
+                key={item.path} 
+                {...item} 
+                isActive={pathname === item.path} 
+              />
+            ))}
             
-            <div className="h-6 w-px bg-border mx-1 hidden lg:block" />
+            <div className="h-4 w-px bg-border/60 mx-1.5" />
             
-            <div className="flex items-center gap-1">
-              {directItems.map(item => (
-                <DirectNavItem key={item.path} {...item} isActive={pathname === item.path} onboardingId={item.onboardingId} />
-              ))}
-            </div>
+            <NavDropdown 
+              label="AI Tools" 
+              items={aiToolItems} 
+              pathname={pathname}
+              icon={BrainCircuit}
+            />
 
-            <div className="h-6 w-px bg-border mx-1 hidden lg:block" />
-
-            <WorkspaceNavDropdown label="Resources" items={resourceItems} pathname={pathname} />
-          </div>
+            <NavDropdown 
+              label="Resources" 
+              items={resourceItems} 
+              pathname={pathname}
+              icon={Library}
+            />
+          </nav>
         </div>
 
-        {/* RIGHT: Utilities, Create, Profile */}
-        <div className="flex items-center gap-2 sm:gap-4">
-          
+        {/* RIGHT: Actions & User Button */}
+        <div className="flex items-center gap-2.5">
           <div className="hidden sm:flex items-center gap-2">
             <CreateCourseButton />
-            
-            <div className="h-6 w-px bg-border/60 mx-1" />
-            
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10 rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground transition-all duration-300"
-              title="Code Editor"
-            >
-              <Code className="h-5 w-5" />
-            </Button>
-            
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="h-10 w-10 rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground transition-all duration-300"
-              title="Toggle Theme"
-            >
-              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </Button>
+            <div className="h-4 w-px bg-border/60 mx-1" />
+            <GlobalThemeToggle />
           </div>
 
-          <div className="flex items-center pl-2 ml-1 border-l border-border/50">
+          <div className="flex items-center pl-1 sm:pl-2">
             <UserButton 
               afterSignOutUrl="/"
               appearance={{
                 elements: {
-                  userButtonAvatarBox: "h-9 w-9 border-2 border-primary/20 hover:border-primary/50 transition-all duration-300 hover:scale-105 shadow-sm"
+                  userButtonAvatarBox: "h-8 w-8 border border-border/80 hover:border-primary transition-colors"
                 }
               }}
             />
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <button 
-            className="md:hidden p-2 rounded-xl hover:bg-accent transition-colors"
+          {/* Mobile Menu Trigger */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden h-9 w-9 text-muted-foreground"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle navigation menu"
           >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
         </div>
       </div>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 top-16 bg-background z-[70] overflow-y-auto p-4 flex flex-col gap-6 animate-in slide-in-from-right duration-300">
+        <div className="md:hidden border-b border-border/80 bg-background/95 backdrop-blur-xl px-4 py-5 animate-in slide-in-from-top-2 duration-200">
           <div className="flex flex-col gap-4">
-            <div className="px-2">
-               <CreateCourseButton />
-            </div>
-            
-            <div className="space-y-6">
+            <CreateCourseButton />
+
+            <div className="space-y-4 pt-2">
               <div>
-                <h3 className="px-4 text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">Main</h3>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-2 mb-2">Main</p>
                 <div className="grid grid-cols-1 gap-1">
-                  {workspaceItems.map(item => (
-                    <NavDropdownItem 
+                  {coreNavItems.map(item => (
+                    <NavLink 
                       key={item.path} 
                       {...item} 
-                      isActive={pathname === item.path}
-                      onClick={() => setMobileMenuOpen(false)}
+                      isActive={pathname === item.path} 
                     />
                   ))}
                 </div>
               </div>
 
               <div>
-                <h3 className="px-4 text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">AI Workspace</h3>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-2 mb-2">AI Tools</p>
                 <div className="grid grid-cols-1 gap-1">
-                  {directItems.map(item => (
-                    <NavDropdownItem 
+                  {aiToolItems.map(item => (
+                    <NavLink 
                       key={item.path} 
                       {...item} 
-                      isActive={pathname === item.path}
-                      onClick={() => setMobileMenuOpen(false)}
+                      isActive={pathname === item.path} 
                     />
                   ))}
                 </div>
               </div>
 
               <div>
-                <h3 className="px-4 text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">Resources</h3>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-2 mb-2">Resources</p>
                 <div className="grid grid-cols-1 gap-1">
                   {resourceItems.map(item => (
-                    <NavDropdownItem 
+                    <NavLink 
                       key={item.path} 
                       {...item} 
-                      isActive={pathname === item.path}
-                      onClick={() => setMobileMenuOpen(false)}
+                      isActive={pathname === item.path} 
                     />
                   ))}
                 </div>
               </div>
 
-              <div className="pt-4 border-t flex items-center justify-between px-4">
-                <span className="text-sm font-medium">Appearance</span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                  className="rounded-xl gap-2"
-                >
-                  {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                  {theme === "dark" ? "Light Mode" : "Dark Mode"}
-                </Button>
+              <div className="pt-3 border-t border-border/60 flex items-center justify-between px-2">
+                <span className="text-xs font-medium text-muted-foreground">Theme</span>
+                <GlobalThemeToggle />
               </div>
             </div>
           </div>

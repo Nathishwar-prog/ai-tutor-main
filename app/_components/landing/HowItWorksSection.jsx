@@ -9,28 +9,24 @@ const steps = [
         icon: Target,
         title: "Set Your Goal",
         description: "Tell us what you want to learn—a skill, topic, or career path. Our AI understands your intent and creates a personalized learning roadmap.",
-        color: "from-green-500 to-teal-500"
     },
     {
         number: "02",
         icon: Sparkles,
         title: "AI Generates Your Course",
         description: "Within seconds, our AI creates a complete course structure with chapters, lessons, quizzes, and project milestones tailored to your level.",
-        color: "from-blue-500 to-indigo-500"
     },
     {
         number: "03",
         icon: BookOpen,
         title: "Learn with AI Guidance",
         description: "Study at your own pace with interactive content. Get instant answers to doubts, project guidance, and adaptive quizzes that reinforce learning.",
-        color: "from-purple-500 to-pink-500"
     },
     {
         number: "04",
         icon: Trophy,
         title: "Track & Achieve",
         description: "Monitor your progress in real-time. Complete courses, build your portfolio, and celebrate achievements as you master new skills.",
-        color: "from-orange-500 to-red-500"
     }
 ];
 
@@ -39,18 +35,18 @@ function StepCard({ step, index, isActive }) {
 
     return (
         <div
-            className={`relative p-6 rounded-2xl border-2 transition-all duration-500 ${isActive ? "bg-white border-green-300 shadow-xl scale-105" : "bg-gray-50 border-gray-200"}`}
+            className={`relative p-6 rounded-2xl border-2 transition-all duration-500 ${isActive ? "bg-card border-primary/40 shadow-sm" : "bg-muted border-border"}`}
         >
             <div className="flex items-start gap-4">
                 <div className={`flex-shrink-0 w-14 h-14 rounded-xl bg-gradient-to-r ${step.color} flex items-center justify-center`}>
-                    <Icon className="w-7 h-7 text-white" />
+                    <Icon className="w-7 h-7 text-primary" />
                 </div>
                 <div className="flex-1">
-                    <div className={`text-sm font-bold mb-1 ${isActive ? "text-green-600" : "text-gray-400"}`}>
+                    <div className={`text-sm font-bold mb-1 ${isActive ? "text-green-600" : "text-muted-foreground"}`}>
                         STEP {step.number}
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-2">{step.title}</h3>
-                    <p className="text-gray-600 leading-relaxed">{step.description}</p>
+                    <h3 className="text-xl font-bold text-foreground mb-2">{step.title}</h3>
+                    <p className="text-muted-foreground leading-relaxed">{step.description}</p>
                 </div>
             </div>
             {index < steps.length - 1 && (
@@ -89,17 +85,17 @@ export default function HowItWorksSection() {
     }, [isVisible]);
 
     return (
-        <section ref={sectionRef} className="py-24 bg-gradient-to-b from-gray-50 to-white">
+        <section ref={sectionRef} className="py-24 bg-background">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className={`text-center max-w-3xl mx-auto mb-16 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
-                    <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium mb-4">
+                    <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-4">
                         <Sparkles className="w-4 h-4" />
                         Simple Process
                     </div>
-                    <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
+                    <h2 className="text-3xl sm:text-4xl lg:text-4xl font-semibold tracking-tight text-foreground mb-4">
                         How KnowGrow Works
                     </h2>
-                    <p className="text-lg text-gray-600">
+                    <p className="text-lg text-muted-foreground">
                         From setting your goal to mastering new skills—here's your journey in four simple steps.
                     </p>
                 </div>
@@ -113,14 +109,14 @@ export default function HowItWorksSection() {
                                     className={`w-12 h-12 rounded-full flex items-center justify-center font-bold transition-all duration-300 ${activeStep === index
                                             ? "bg-gradient-to-r from-green-500 to-teal-500 text-white scale-110 shadow-lg"
                                             : activeStep > index
-                                                ? "bg-green-100 text-green-600"
-                                                : "bg-gray-100 text-gray-400"
+                                                ? "bg-primary/10 text-primary"
+                                                : "bg-muted text-muted-foreground"
                                         }`}
                                 >
                                     {index + 1}
                                 </button>
                                 {index < steps.length - 1 && (
-                                    <div className={`w-16 h-1 rounded-full transition-all duration-500 ${activeStep > index ? "bg-green-400" : "bg-gray-200"}`} />
+                                    <div className={`w-16 h-1 rounded-full transition-all duration-500 ${activeStep > index ? "bg-green-400" : "bg-muted"}`} />
                                 )}
                             </React.Fragment>
                         ))}

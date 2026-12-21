@@ -1,3 +1,5 @@
+"use client";
+
 import { Book, LoaderCircle, PlayCircle, Settings, BarChart } from "lucide-react";
 import Image from "next/image";
 import React, { useState } from "react";
@@ -11,136 +13,142 @@ import { useRouter } from "next/navigation";
 import { useRecommendationGate, RecommendationGateDialog } from "../../../@/components/RecommendationGate";
 
 function CourseCard({ course, currentCourseId }) {
-    const courseJson = course?.courseJson?.course;
-    const [loading, setLoading] = useState(false);
-    const router = useRouter();
+  const courseJson = course?.courseJson?.course;
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
-    const {
-        isChecking: isCheckingGate,
-        gateResult,
-        showGateDialog,
-        checkGate,
-        handleProceedAnyway,
-        handleRevise,
-        handleSimplify,
-        closeGate,
-    } = useRecommendationGate();
+  const {
+    isChecking: isCheckingGate,
+    gateResult,
+    showGateDialog,
+    checkGate,
+    handleProceedAnyway,
+    handleRevise,
+    handleSimplify,
+    closeGate,
+  } = useRecommendationGate();
 
-    const performEnroll = async () => {
-        try {
-            setLoading(true);
-            const result = await axios.post('/api/enroll-course', {
-                courseId: course?.cid
-            });
+  const performEnroll = async () => {
+    try {
+      setLoading(true);
+      const result = await axios.post('/api/enroll-course', {
+        courseId: course?.cid
+      });
 
-            console.log(result.data);
-            if (result.data.resp) {
-                toast.warning('Already Enrolled!');
-                router.push('/workspace/view-course/' + course?.cid);
-                setLoading(false);
-                return;
-            }
-            toast.success('Enrolled Successfully!')
-            onCourseEnroll();
-            router.push('/workspace/view-course/' + course?.cid);
-            setLoading(false);
-        }
-        catch (e) {
-            toast.error('Failed to enroll. Please try again.')
-            setLoading(false);
-        }
-    };
+      if (result.data.resp) {
+        toast.warning('Already Enrolled!');
+        router.push('/course/' + course?.cid);
+        setLoading(false);
+        return;
+      }
+      toast.success('Enrolled Successfully!');
+      onCourseEnroll();
+      router.push('/course/' + course?.cid);
+      setLoading(false);
+    } catch (e) {
+      toast.error('Failed to enroll. Please try again.');
+      setLoading(false);
+    }
+  };
 
-    const onEnrollCourse = async () => {
-        if (currentCourseId) {
-            checkGate({
-                context: 'COURSE_SUGGESTION',
-                currentContentId: currentCourseId,
-                targetContentId: course?.cid,
-                onAllow: performEnroll,
-                onRevise: (topics) => {
-                    router.push(`/workspace/resources?revision=true&topics=${encodeURIComponent(JSON.stringify(topics))}`);
-                },
-                onSimplify: performEnroll,
-            });
-        } else {
-            performEnroll();
-        }
-    };
+  const onEnrollCourse = async () => {
+    if (currentCourseId) {
+      checkGate({
+        context: 'COURSE_SUGGESTION',
+        currentContentId: currentCourseId,
+        targetContentId: course?.cid,
+        onAllow: performEnroll,
+        onRevise: (topics) => {
+          router.push(`/workspace/resources?revision=true&topics=${encodeURIComponent(JSON.stringify(topics))}`);
+        },
+        onSimplify: performEnroll,
+      });
+    } else {
+      performEnroll();
+    }
+  };
 
-    return (
-        <div className='group relative bg-card rounded-xl border border-border/50 overflow-hidden hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 hover:-translate-y-1 flex flex-col h-full'>
-            <div className="relative aspect-video overflow-hidden">
-                {course?.bannerImageUrl ? (
-                    <Image src={course.bannerImageUrl} alt={course?.name || 'Course banner'}
-                        width={1024}
-                        height={576}
-                        className='w-full h-full object-cover transition-transform duration-500 group-hover:scale-105'
-                    />
-                ) : (
-                    <div className='w-full h-full bg-gradient-to-br from-emerald-100 to-emerald-200 dark:from-emerald-900/40 dark:to-emerald-800/30 flex items-center justify-center text-emerald-800 dark:text-emerald-200'>
-                        <span className='text-sm font-medium'>No banner available</span>
-                    </div>
-                )}
-                <div className="absolute top-3 right-3">
-                    <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm shadow-sm">
-                        {course?.level || 'Beginner'}
-                    </Badge>
-                </div>
-            </div>
-
-            <div className='p-5 flex flex-col gap-3 flex-1'>
-                <div className="flex justify-between items-start gap-2">
-                    <h2 className='font-bold text-lg leading-tight group-hover:text-primary transition-colors line-clamp-2'>
-                        {courseJson?.name}
-                    </h2>
-                </div>
-
-                <p className='line-clamp-2 text-muted-foreground text-sm flex-1'>
-                    {courseJson?.description}
-                </p>
-
-                <div className="flex items-center gap-4 text-xs text-muted-foreground mt-2">
-                    <div className="flex items-center gap-1">
-                        <Book className="w-4 h-4" />
-                        <span>{courseJson?.noOfChapters} Chapters</span>
-                    </div>
-                    {course?.category && (
-                        <div className="flex items-center gap-1">
-                            <BarChart className="w-4 h-4" />
-                            <span>{course?.category}</span>
-                        </div>
-                    )}
-                </div>
-
-                <div className='pt-4 mt-auto border-t border-border/50'>
-                    {course?.hasContent ?
-                        <Button className='w-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-md hover:shadow-lg transition-all'
-                            onClick={onEnrollCourse}
-                            disabled={loading || isCheckingGate}
-                        >
-                            {(loading || isCheckingGate) ? <LoaderCircle className='animate-spin w-4 h-4 mr-2' /> : <PlayCircle className="w-4 h-4 mr-2" />}
-                            Enroll Now
-                        </Button> :
-                        <Link href={'/workspace/edit-course/' + course?.cid} className="w-full">
-                            <Button variant={'outline'} className="w-full hover:bg-accent hover:text-accent-foreground">
-                                <Settings className="w-4 h-4 mr-2" />
-                                Edit Course
-                            </Button>
-                        </Link>}
-                </div>
-
-                <RecommendationGateDialog
-                    open={showGateDialog}
-                    onOpenChange={closeGate}
-                    gateResult={gateResult}
-                    onProceedAnyway={handleProceedAnyway}
-                    onRevise={handleRevise}
-                    onSimplify={handleSimplify}
-                />
-            </div>
+  return (
+    <div className="group relative bg-card rounded-xl border border-border/80 overflow-hidden hover:border-primary/40 hover:shadow-xs transition-all duration-200 flex flex-col h-full">
+      <div className="relative aspect-video overflow-hidden bg-muted/40">
+        {course?.bannerImageUrl ? (
+          <Image
+            src={course.bannerImageUrl}
+            alt={course?.name || 'Course banner'}
+            width={1024}
+            height={576}
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          />
+        ) : (
+          <div className="w-full h-full bg-secondary/50 flex items-center justify-center text-muted-foreground">
+            <div className="lesson-grid grid size-full place-items-center bg-emerald-950 text-emerald-200"><Book className="size-12" /></div>
+          </div>
+        )}
+        <div className="absolute top-2.5 right-2.5">
+          <Badge variant="secondary" className="bg-background/90 backdrop-blur-xs text-[11px] font-medium shadow-xs border border-border/60">
+            {course?.level || 'Beginner'}
+          </Badge>
         </div>
-    );
+      </div>
+
+      <div className="p-4 sm:p-5 flex flex-col gap-2.5 flex-1">
+        <h3 className="font-semibold text-base leading-snug group-hover:text-primary transition-colors line-clamp-2 text-foreground">
+          {courseJson?.name || course?.name}
+        </h3>
+
+        <p className="line-clamp-2 text-muted-foreground text-xs leading-relaxed flex-1">
+          {courseJson?.description || course?.description}
+        </p>
+
+        <div className="flex items-center gap-4 text-xs text-muted-foreground pt-1">
+          <div className="flex items-center gap-1.5">
+            <Book className="w-3.5 h-3.5" />
+            <span>{courseJson?.noOfChapters || course?.noOfChapters || 0} Chapters</span>
+          </div>
+          {course?.category && (
+            <div className="flex items-center gap-1.5">
+              <BarChart className="w-3.5 h-3.5" />
+              <span className="truncate max-w-[120px]">{course?.category}</span>
+            </div>
+          )}
+        </div>
+
+        <div className="pt-3 mt-auto border-t border-border/60">
+          {course?.hasContent ? (
+            <Button
+              className="w-full"
+              size="sm"
+              onClick={onEnrollCourse}
+              disabled={loading || isCheckingGate}
+            >
+              {(loading || isCheckingGate) ? (
+                <LoaderCircle className="animate-spin w-4 h-4 mr-2" />
+              ) : (
+                <PlayCircle className="w-4 h-4 mr-1.5" />
+              )}
+              Enroll Now
+            </Button>
+          ) : (
+            <Link href={'/workspace/edit-course/' + course?.cid} className="w-full">
+              <Button variant="outline" size="sm" className="w-full">
+                <Settings className="w-3.5 h-3.5 mr-1.5" />
+                Edit Course
+              </Button>
+            </Link>
+          )}
+        </div>
+
+        <RecommendationGateDialog
+          open={showGateDialog}
+          onOpenChange={closeGate}
+          gateResult={gateResult}
+          onProceedAnyway={handleProceedAnyway}
+          onRevise={handleRevise}
+          onSimplify={handleSimplify}
+        />
+      </div>
+    </div>
+  );
 }
 
 export default CourseCard;

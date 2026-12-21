@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useRef } from "react";
 import axios from "axios";
 import { Button } from "../../../@/components/ui/button";
@@ -19,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../@/components/ui/select";
-import { Sparkle, AlertCircle } from "lucide-react";
+import { Sparkles, AlertCircle, Loader2, BookOpen, Layers, Video } from "lucide-react";
 import { v4 as uuidv4 } from "uuid";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -30,7 +32,7 @@ function AddNewCourseDialog({ children }) {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
-    noOfChapters: 1,
+    noOfChapters: 3,
     includeVideo: false,
     level: "",
     category: "",
@@ -61,12 +63,12 @@ function AddNewCourseDialog({ children }) {
     }
 
     if (!formData.name?.trim()) {
-      toast.error("Please enter a course name.");
+      toast.error("Please enter a course title.");
       return;
     }
 
     if (!formData.level) {
-      toast.error("Please select a difficulty level.");
+      toast.error("Please select a target proficiency level.");
       return;
     }
 
@@ -94,7 +96,7 @@ function AddNewCourseDialog({ children }) {
       }
 
       const newId = result.data.courseId;
-      toast.success("Course generated successfully!");
+      toast.success("Course curriculum generated successfully!");
       setOpen(false);
       router.push("/workspace/edit-course/" + newId);
     } catch (err) {
@@ -115,7 +117,7 @@ function AddNewCourseDialog({ children }) {
       } else if (serverMessage) {
         userMessage = serverMessage;
       } else if (err.code === "ECONNABORTED") {
-        userMessage = "Request timed out. The AI is busy, please try again later.";
+        userMessage = "Request timed out. The AI model is busy, please try again.";
       }
       
       toast.error(userMessage);
@@ -136,117 +138,145 @@ function AddNewCourseDialog({ children }) {
       }
     }}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[560px]">
+      <DialogContent className="sm:max-w-[540px] border-border/80">
         <DialogHeader>
-          <DialogTitle>Create New Course Using KG-AI</DialogTitle>
-          <DialogDescription>
-            Fill in the course details below
+          <div className="flex items-center gap-2.5 mb-1">
+            <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
+              <Sparkles className="h-4 w-4" />
+            </div>
+            <DialogTitle className="text-lg font-bold text-foreground">
+              Create AI Course Syllabus
+            </DialogTitle>
+          </div>
+          <DialogDescription className="text-xs text-muted-foreground">
+            Configure learning objectives to dynamically generate curriculum chapters, topics, and code exercises.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
-          <div className="h-1 flex-1 rounded bg-emerald-200"></div>
-          <div className="h-1 w-16 rounded bg-emerald-500"></div>
-          <div className="h-1 w-8 rounded bg-emerald-200"></div>
-        </div>
-
         {error && (
-          <div className="flex items-center gap-2 p-3 mt-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md">
+          <div className="flex items-center gap-2.5 p-3 text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-lg">
             <AlertCircle className="h-4 w-4 flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="flex flex-col gap-4 mt-4">
-          <div>
-            <label>Course Name</label>
+        <div className="space-y-4 pt-2">
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground">
+              Course Title <span className="text-primary">*</span>
+            </label>
             <Input
-              placeholder="e.g. Python .."
+              placeholder="e.g. Modern Full-Stack Next.js 15 & PostgreSQL Architecture"
               disabled={loading}
+              value={formData.name}
               onChange={(event) =>
                 onHandleInputChange("name", event?.target.value)
               }
+              className="h-9 text-xs"
             />
           </div>
-          <div>
-            <label>Course Description (optional)</label>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground">
+              Description & Objectives (Optional)
+            </label>
             <Textarea
-              placeholder="Course Description"
+              placeholder="Describe target goals or specific topics to prioritize..."
               disabled={loading}
+              value={formData.description}
+              rows={3}
               onChange={(event) =>
                 onHandleInputChange("description", event?.target.value)
               }
+              className="text-xs resize-none"
             />
           </div>
-          <div>
-            <label>No of Chapters</label>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-foreground">
+                Target Proficiency <span className="text-primary">*</span>
+              </label>
+              <Select
+                disabled={loading}
+                value={formData.level}
+                onValueChange={(value) => onHandleInputChange("level", value)}
+              >
+                <SelectTrigger className="h-9 text-xs w-full">
+                  <SelectValue placeholder="Select level" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="beginner">Beginner</SelectItem>
+                  <SelectItem value="moderate">Intermediate</SelectItem>
+                  <SelectItem value="advanced">Advanced</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-foreground">
+                Module Count
+              </label>
+              <Input
+                type="number"
+                min={1}
+                max={15}
+                disabled={loading}
+                value={formData.noOfChapters}
+                onChange={(event) =>
+                  onHandleInputChange(
+                    "noOfChapters",
+                    parseInt(event?.target.value) || 1
+                  )
+                }
+                className="h-9 text-xs"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground">
+              Category / Tags
+            </label>
             <Input
-              placeholder="No of chapters"
-              type="number"
-              min={1}
-              max={20}
+              placeholder="e.g. Web Development, Frontend, React"
               disabled={loading}
-              defaultValue={1}
-              onChange={(event) =>
-                onHandleInputChange(
-                  "noOfChapters",
-                  parseInt(event?.target.value) || 1
-                )
-              }
-            />
-          </div>
-          <div className="flex gap-3 items-center">
-            <label>Include Videos</label>
-            <Switch
-              disabled={loading}
-              onCheckedChange={() =>
-                onHandleInputChange("includeVideo", !formData?.includeVideo)
-              }
-            />
-          </div>
-          <div>
-            <label className="">Difficulty Level</label>
-            <Select
-              disabled={loading}
-              onValueChange={(value) => onHandleInputChange("level", value)}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Difficulty Level" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="beginner">Beginner</SelectItem>
-                <SelectItem value="moderate">Moderate</SelectItem>
-                <SelectItem value="advanced">Advanced</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <label>Category</label>
-            <Input
-              placeholder="Category (Separated by Comma)"
-              disabled={loading}
+              value={formData.category}
               onChange={(event) =>
                 onHandleInputChange("category", event?.target.value)
               }
+              className="h-9 text-xs"
             />
           </div>
-          <div className="mt-5">
+
+          <div className="flex items-center justify-between p-3 rounded-lg border border-border/70 bg-muted/20">
+            <div className="space-y-0.5">
+              <span className="text-xs font-semibold text-foreground block">Curate YouTube Video References</span>
+              <span className="text-[11px] text-muted-foreground block">Embed relevant educational videos inside chapters</span>
+            </div>
+            <Switch
+              disabled={loading}
+              checked={formData.includeVideo}
+              onCheckedChange={(checked) =>
+                onHandleInputChange("includeVideo", checked)
+              }
+            />
+          </div>
+
+          <div className="pt-2">
             <Button
-              className={"w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700"}
+              className="w-full gap-2 shadow-sm"
               onClick={onGenerate}
               disabled={loading}
             >
               {loading ? (
-                <div className="flex items-center gap-2">
-                  <div className="relative h-5 w-5">
-                    <div className="h-5 w-5 rounded-full border-2 border-emerald-200 border-t-emerald-600 animate-spin"></div>
-                    <div className="absolute inset-0 h-3 w-3 rounded-full bg-emerald-400 animate-ping m-auto"></div>
-                  </div>
-                  Generating with KG-AI…
-                </div>
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Generating Syllabus...
+                </>
               ) : (
                 <>
-                  <Sparkle />
+                  <Sparkles className="h-4 w-4 text-emerald-100" />
                   Generate Course
                 </>
               )}

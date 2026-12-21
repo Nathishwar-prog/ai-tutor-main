@@ -1,7 +1,4 @@
-"use client";
-
-import React, { useState, useEffect, useRef } from "react";
-import { ChevronDown, HelpCircle } from "lucide-react";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 
 const faqs = [
     {
@@ -38,76 +35,18 @@ const faqs = [
     }
 ];
 
-function FAQItem({ faq, index, isOpen, onToggle }) {
-    return (
-        <div className="border border-gray-200 rounded-xl overflow-hidden bg-white hover:shadow-md transition-shadow">
-            <button
-                onClick={onToggle}
-                className="w-full flex items-center justify-between p-5 text-left"
-            >
-                <span className="font-semibold text-gray-900 pr-4">{faq.question}</span>
-                <ChevronDown
-                    className={`w-5 h-5 text-gray-400 flex-shrink-0 transition-transform duration-300 ${isOpen ? "rotate-180 text-green-600" : ""}`}
-                />
-            </button>
-            <div
-                className={`overflow-hidden transition-all duration-300 ${isOpen ? "max-h-96" : "max-h-0"}`}
-            >
-                <div className="px-5 pb-5 text-gray-600 leading-relaxed">
-                    {faq.answer}
-                </div>
-            </div>
-        </div>
-    );
-}
-
 export default function FAQSection() {
-    const [openFaq, setOpenFaq] = useState(null);
-    const [isVisible, setIsVisible] = useState(false);
-    const sectionRef = useRef(null);
-
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setIsVisible(true);
-                    observer.disconnect();
-                }
-            },
-            { threshold: 0.1 }
-        );
-        if (sectionRef.current) observer.observe(sectionRef.current);
-        return () => observer.disconnect();
-    }, []);
-
-    return (
-        <section ref={sectionRef} className="py-24 bg-gray-50">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className={`text-center mb-16 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
-                    <div className="inline-flex items-center gap-2 bg-purple-100 text-purple-700 px-4 py-2 rounded-full text-sm font-medium mb-4">
-                        <HelpCircle className="w-4 h-4" />
-                        Got Questions?
-                    </div>
-                    <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-                        Frequently Asked Questions
-                    </h2>
-                    <p className="text-lg text-gray-600">
-                        Everything you need to know about KnowGrow. Can't find your answer? Contact us!
-                    </p>
-                </div>
-
-                <div className={`space-y-4 transition-all duration-700 delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
-                    {faqs.map((faq, index) => (
-                        <FAQItem
-                            key={index}
-                            faq={faq}
-                            index={index}
-                            isOpen={openFaq === index}
-                            onToggle={() => setOpenFaq(openFaq === index ? null : index)}
-                        />
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
+  return (
+    <section className="mx-auto max-w-3xl px-5 py-20">
+      <h2 className="mb-8 text-center text-3xl font-semibold tracking-tight sm:text-4xl">Frequently asked questions</h2>
+      <Accordion type="single" collapsible className="rounded-2xl border bg-card px-6 shadow-sm">
+        {faqs.map(({ question, answer }) => (
+          <AccordionItem key={question} value={question}>
+            <AccordionTrigger className="py-5 text-left text-base">{question}</AccordionTrigger>
+            <AccordionContent className="text-base leading-7 text-muted-foreground">{answer}</AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </section>
+  );
 }

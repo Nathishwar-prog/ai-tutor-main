@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { AlertTriangle, BookOpen, ArrowLeft, Clock, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { AlertCircle, BookOpen, ArrowLeft, Clock, RefreshCw, CheckCircle2, Sparkles, Layers } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
@@ -35,147 +35,131 @@ export default function RevisionPage() {
         fetchTasks();
     }, []);
 
-    const getPriorityColor = (priority) => {
+    const getPriorityBadge = (priority) => {
         switch (priority) {
-            case 'high': return 'text-red-500 bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800';
-            case 'medium': return 'text-orange-500 bg-orange-50 dark:bg-orange-950/30 border-orange-200 dark:border-orange-800';
-            case 'low': return 'text-amber-500 bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800';
-            default: return 'text-muted-foreground bg-muted/50';
-        }
-    };
-
-    const getPriorityLabel = (priority) => {
-        switch (priority) {
-            case 'high': return 'High Priority';
-            case 'medium': return 'Medium Priority';
-            case 'low': return 'Low Priority';
-            default: return 'Review';
+            case 'high':
+                return <Badge variant="warning" className="text-[10px]">High Priority</Badge>;
+            case 'medium':
+                return <Badge variant="subtle" className="text-amber-500 text-[10px]">Medium Priority</Badge>;
+            default:
+                return <Badge variant="outline" className="text-[10px]">Low Priority</Badge>;
         }
     };
 
     return (
-        <div className="container mx-auto p-4 sm:p-6 max-w-4xl">
-            <Button
-                variant="ghost"
-                onClick={() => router.back()}
-                className="mb-6 gap-2"
-            >
-                <ArrowLeft className="h-4 w-4" />
-                Back
-            </Button>
+        <div className="space-y-6 pb-12 max-w-4xl mx-auto">
+            <div className="flex items-center gap-2">
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => router.back()}
+                    className="gap-1.5 text-xs h-8"
+                >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    Back
+                </Button>
+            </div>
 
-            <Card className="mb-8 border-amber-200 dark:border-amber-900/50 bg-gradient-to-br from-amber-50/50 to-orange-50/50 dark:from-amber-950/20 dark:to-orange-950/20">
-                <CardHeader>
-                    <div className="flex items-center gap-3">
-                        <div className="p-3 rounded-full bg-amber-100 dark:bg-amber-900/50">
-                            <AlertTriangle className="h-6 w-6 text-amber-600 dark:text-amber-400" />
-                        </div>
-                        <div>
-                            <CardTitle className="text-xl">Revision Recommended</CardTitle>
-                            <CardDescription className="text-base mt-1">
-                                Review these topics before moving forward to strengthen your understanding
-                            </CardDescription>
-                        </div>
+            {/* Revision Banner */}
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-6 shadow-sm space-y-2">
+                <div className="flex items-center gap-2.5">
+                    <div className="h-8 w-8 rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center">
+                        <AlertCircle className="h-4 w-4" />
                     </div>
-                </CardHeader>
-            </Card>
+                    <div>
+                        <h2 className="text-base font-bold text-foreground">Adaptive Spaced Revision</h2>
+                        <p className="text-xs text-muted-foreground">
+                            Reinforce key conceptual foundations to maintain long-term memory consolidation
+                        </p>
+                    </div>
+                </div>
+            </div>
 
-            <div className="flex items-center justify-between mb-6">
-                <h2 className="text-lg font-semibold">Revision Tasks</h2>
-                <Button variant="ghost" size="sm" onClick={fetchTasks} disabled={loading}>
-                    <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            <div className="flex items-center justify-between border-b border-border/70 pb-3">
+                <div className="space-y-0.5">
+                    <h3 className="font-semibold text-sm text-foreground">Recommended Revision Tasks</h3>
+                    <p className="text-xs text-muted-foreground">
+                        {tasks.length > 0 ? `${tasks.length} topics flagged for review` : 'All concept milestones currently up to date'}
+                    </p>
+                </div>
+                <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={fetchTasks} 
+                    disabled={loading}
+                    className="gap-1.5 text-xs h-8"
+                >
+                    <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
                     Refresh
                 </Button>
             </div>
 
             {loading ? (
-                <div className="space-y-4">
+                <div className="space-y-3">
                     {[0, 1, 2].map((i) => (
-                        <Skeleton key={i} className="h-24 w-full rounded-lg" />
+                        <Skeleton key={i} className="h-20 w-full rounded-xl" />
                     ))}
                 </div>
             ) : error ? (
-                <Card className="border-dashed">
-                    <CardContent className="flex flex-col items-center justify-center py-10">
-                        <AlertTriangle className="h-10 w-10 text-muted-foreground mb-4" />
-                        <p className="text-muted-foreground mb-4">{error}</p>
-                        <Button variant="outline" onClick={fetchTasks}>
-                            Try Again
-                        </Button>
-                    </CardContent>
-                </Card>
+                <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-xs text-destructive flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                        <AlertCircle className="h-4 w-4" />
+                        <span>{error}</span>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={fetchTasks} className="h-7 text-xs">
+                        Retry
+                    </Button>
+                </div>
             ) : tasks.length === 0 ? (
-                <Card className="border-dashed border-green-200 dark:border-green-800">
-                    <CardContent className="flex flex-col items-center justify-center py-10">
-                        <CheckCircle2 className="h-10 w-10 text-green-500 mb-4" />
-                        <p className="text-lg font-medium mb-2">All caught up!</p>
-                        <p className="text-muted-foreground mb-4">No revision tasks at the moment</p>
+                <div className="rounded-xl border border-dashed border-border/70 p-12 text-center bg-card/40 space-y-3">
+                    <CheckCircle2 className="h-10 w-10 text-primary mx-auto" />
+                    <div className="space-y-1">
+                        <h4 className="text-base font-semibold text-foreground">Comprehension in Great Shape!</h4>
+                        <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+                            No urgent weak concepts detected. Continue advancing through your active course chapters.
+                        </p>
+                    </div>
+                    <div className="pt-2">
                         <Link href="/workspace">
-                            <Button>Continue Learning</Button>
+                            <Button size="sm" className="gap-1.5 text-xs shadow-sm">
+                                Go to Workspace
+                            </Button>
                         </Link>
-                    </CardContent>
-                </Card>
+                    </div>
+                </div>
             ) : (
-                <div className="space-y-4">
-                    {tasks.map((task) => (
-                        <Card key={task.id} className="overflow-hidden hover:shadow-md transition-shadow">
-                            <CardContent className="p-4">
-                                <div className="flex items-start gap-4">
-                                    <div className={`flex-shrink-0 p-2 rounded-lg ${getPriorityColor(task.priority)}`}>
-                                        <BookOpen className="h-5 w-5" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex items-center gap-2 mb-1">
-                                            <h3 className="font-semibold">{task.topicName}</h3>
-                                            <span className={`text-xs px-2 py-0.5 rounded-full ${getPriorityColor(task.priority)}`}>
-                                                {getPriorityLabel(task.priority)}
-                                            </span>
-                                        </div>
-                                        <p className="text-sm text-muted-foreground mb-3">{task.reason}</p>
-                                        <div className="flex items-center gap-4 text-sm">
-                                            {task.estimatedMinutes && (
-                                                <span className="flex items-center gap-1 text-muted-foreground">
-                                                    <Clock className="h-3.5 w-3.5" />
-                                                    ~{task.estimatedMinutes} min
-                                                </span>
-                                            )}
-                                            {task.suggestedChapterName && (
-                                                <span className="text-muted-foreground">
-                                                    Chapter: {task.suggestedChapterName}
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div className="flex-shrink-0">
-                                        {task.suggestedChapterId ? (
-                                            <Link href={`/course/${task.suggestedChapterId}`}>
-                                                <Button size="sm">Review</Button>
-                                            </Link>
-                                        ) : (
-                                            <Link href="/workspace/resources">
-                                                <Button variant="outline" size="sm">Resources</Button>
-                                            </Link>
-                                        )}
-                                    </div>
+                <div className="space-y-3">
+                    {tasks.map((task, index) => (
+                        <div 
+                            key={task.id || index}
+                            className="rounded-xl border border-border/70 bg-card p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-border transition-all"
+                        >
+                            <div className="space-y-1 min-w-0">
+                                <div className="flex items-center gap-2">
+                                    {getPriorityBadge(task.priority)}
+                                    <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                                        <Clock className="h-3 w-3" /> ~10 min review
+                                    </span>
                                 </div>
-                            </CardContent>
-                        </Card>
+                                <h4 className="font-semibold text-sm text-foreground">
+                                    {task.title || task.topic}
+                                </h4>
+                                {task.reason && (
+                                    <p className="text-xs text-muted-foreground line-clamp-1">
+                                        {task.reason}
+                                    </p>
+                                )}
+                            </div>
+
+                            <Link href={`/workspace/doubt-clarification`}>
+                                <Button size="sm" variant="outline" className="text-xs h-8 flex-shrink-0">
+                                    Review Topic
+                                </Button>
+                            </Link>
+                        </div>
                     ))}
                 </div>
             )}
-
-            <div className="mt-8 pt-6 border-t">
-                <div className="flex items-center justify-between">
-                    <p className="text-sm text-muted-foreground">
-                        Completing these tasks will help reinforce your understanding
-                    </p>
-                    <Link href="/workspace">
-                        <Button variant="outline">
-                            Skip for now
-                        </Button>
-                    </Link>
-                </div>
-            </div>
         </div>
     );
 }

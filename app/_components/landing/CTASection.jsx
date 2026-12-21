@@ -24,7 +24,7 @@ export default function CTASection() {
 
     return (
         <section ref={sectionRef} className="py-24 relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-green-600 via-teal-600 to-green-600" />
+            <div className="absolute inset-0 lesson-grid bg-emerald-950" />
             <div className="absolute inset-0 opacity-20">
                 <div className="absolute inset-0" style={{
                     backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px)',
@@ -51,7 +51,7 @@ export default function CTASection() {
                     <div className={`flex flex-col sm:flex-row gap-4 justify-center transition-all duration-700 delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
                         <Link
                             href="/workspace"
-                            className="inline-flex items-center justify-center gap-2 bg-white text-green-600 px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl hover:bg-green-50 transition-all duration-300 hover:scale-105"
+                            className="inline-flex items-center justify-center gap-2 bg-white text-emerald-900 px-8 py-4 rounded-xl font-semibold text-base shadow-xl hover:shadow-2xl hover:bg-green-50 transition-all duration-300 hover:scale-105"
                         >
                             <Sparkles className="w-5 h-5" />
                             Start Learning Free
@@ -59,7 +59,7 @@ export default function CTASection() {
                         </Link>
                         <Link
                             href="/hub/product"
-                            className="inline-flex items-center justify-center gap-2 bg-transparent border-2 border-white/50 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white/10 transition-all duration-300"
+                            className="inline-flex items-center justify-center gap-2 bg-transparent border-2 border-white/50 text-white px-8 py-4 rounded-xl font-semibold text-base hover:bg-white/10 transition-all duration-300"
                         >
                             Explore Features
                         </Link>

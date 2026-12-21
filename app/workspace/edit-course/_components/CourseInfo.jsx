@@ -1,8 +1,10 @@
 "use client";
-import { Book, Clock, PlayCircle, Settings, TrendingUp, Sparkles, Eye } from "lucide-react";
+
+import { BookOpen, Clock, PlayCircle, Settings, TrendingUp, Sparkles, Eye, ArrowRight, X } from "lucide-react";
 import React, { useState, useRef, useCallback } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -170,118 +172,158 @@ function CourseInfo({ course, viewCourse }) {
     const showGenerateSection = !viewCourse && !hasContent && !generationComplete;
 
     return (
-        <div className='md:flex gap-5 items-center justify-between p-5 rounded-2xl shadow bg-card'>
-            <div className='flex flex-col gap-3 flex-1'>
-                <h2 className='font-bold text-3xl bg-gradient-to-r from-emerald-500 to-emerald-700 bg-clip-text text-transparent'>{courseLayout?.name}</h2>
-                <p className='line-clamp-2 text-muted-foreground'>{courseLayout?.description}</p>
-                <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
-                    <div className='flex gap-5 items-center p-3 rounded-lg shadow bg-secondary'>
-                        <Clock className='text-emerald-500' />
-                        <section>
-                            <h2 className='font-bold'>Duration</h2>
-                            <h2>3 Hours</h2>
-                        </section>
-                    </div>
-                    <div className='flex gap-5 items-center p-3 rounded-lg shadow bg-secondary'>
-                        <Book className='text-emerald-600' />
-                        <section>
-                            <h2 className='font-bold'>Chapters</h2>
-                            <h2>{courseLayout?.noOfChapters} Chapters</h2>
-                        </section>
-                    </div>
-                    <div className='flex gap-5 items-center p-3 rounded-lg shadow bg-secondary'>
-                        <TrendingUp className='text-emerald-500' />
-                        <section>
-                            <h2 className='font-bold'>Difficulty Level</h2>
-                            <h2>{course?.level}</h2>
-                        </section>
-                    </div>
-                </div>
-
-                {showGenerateSection ? (
-                    <div className="flex flex-col gap-4">
-                        {loading ? (
-                            <GenerationExperience 
-                                progress={progress} 
-                                progressMessage={progressMessage} 
-                                isVisible={loading} 
-                            />
-                        ) : null}
-                        
-                        <div className="flex items-center gap-2">
-                            <Button
-                                className="max-w-sm flex items-center gap-2"
-                                onClick={GenerateCourseContent}
-                                disabled={loading}
-                            >
-                                {loading ? (
-                                    <>
-                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                        Generating...
-                                    </>
-                                ) : (
-                                    <>
-                                        <Settings className="h-4 w-4" />
-                                        Generate Content
-                                    </>
-                                )}
-                            </Button>
-                            {loading && (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={cancelGeneration}
-                                    className="text-destructive hover:text-destructive"
-                                >
-                                    Cancel
-                                </Button>
+        <div className="rounded-xl border border-border/70 bg-card p-6 shadow-sm">
+            <div className="flex flex-col-reverse lg:flex-row gap-6 lg:items-start justify-between">
+                <div className="flex flex-col gap-4 flex-1 min-w-0">
+                    <div className="space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="subtle" className="text-primary font-semibold">
+                                Curriculum Studio
+                            </Badge>
+                            {course?.level && (
+                                <Badge variant="outline" className="text-xs capitalize">
+                                    {course.level}
+                                </Badge>
                             )}
                         </div>
+                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                            {courseLayout?.name || course?.name}
+                        </h1>
+                        <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">
+                            {courseLayout?.description}
+                        </p>
                     </div>
-                ) : generationComplete ? (
-                    <div className="flex items-center gap-2 text-emerald-600">
-                        <Sparkles className="h-5 w-5" />
-                        <span className="font-medium">Course generated successfully!</span>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                        <div className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-muted/30">
+                            <div className="h-9 w-9 rounded-md bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                                <Clock className="h-4 w-4" />
+                            </div>
+                            <div className="min-w-0">
+                                <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">Estimated</span>
+                                <span className="text-sm font-semibold text-foreground">3 Hours</span>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-muted/30">
+                            <div className="h-9 w-9 rounded-md bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                                <BookOpen className="h-4 w-4" />
+                            </div>
+                            <div className="min-w-0">
+                                <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">Modules</span>
+                                <span className="text-sm font-semibold text-foreground">{courseLayout?.noOfChapters || 0} Chapters</span>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 p-3 rounded-lg border border-border/60 bg-muted/30">
+                            <div className="h-9 w-9 rounded-md bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                                <TrendingUp className="h-4 w-4" />
+                            </div>
+                            <div className="min-w-0">
+                                <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">Proficiency</span>
+                                <span className="text-sm font-semibold text-foreground capitalize">{course?.level || "Beginner"}</span>
+                            </div>
+                        </div>
                     </div>
-                ) : (
-                    <Link href={'/course/' + course?.cid}>
-                        <Button className='bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700'>
-                            <PlayCircle className="mr-2 h-4 w-4" /> {hasContent ? 'Start Course' : 'Continue Learning'}
-                        </Button>
-                    </Link>
+
+                    <div className="pt-2">
+                        {showGenerateSection ? (
+                            <div className="flex flex-col gap-4">
+                                {loading && (
+                                    <GenerationExperience 
+                                        progress={progress} 
+                                        progressMessage={progressMessage} 
+                                        isVisible={loading} 
+                                    />
+                                )}
+                                
+                                <div className="flex items-center gap-3">
+                                    <Button
+                                        onClick={GenerateCourseContent}
+                                        disabled={loading}
+                                        className="gap-2 shadow-sm"
+                                    >
+                                        {loading ? (
+                                            <>
+                                                <Loader2 className="h-4 w-4 animate-spin" />
+                                                Generating Curriculum...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Sparkles className="h-4 w-4 text-emerald-100" />
+                                                Generate AI Content
+                                            </>
+                                        )}
+                                    </Button>
+                                    {loading && (
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={cancelGeneration}
+                                            className="text-destructive border-destructive/30 hover:bg-destructive/10"
+                                        >
+                                            <X className="h-4 w-4 mr-1" /> Cancel
+                                        </Button>
+                                    )}
+                                </div>
+                            </div>
+                        ) : generationComplete ? (
+                            <div className="flex items-center justify-between p-3.5 rounded-lg border border-primary/20 bg-primary/5">
+                                <div className="flex items-center gap-2.5 text-primary text-sm font-medium">
+                                    <Sparkles className="h-4 w-4 flex-shrink-0" />
+                                    <span>Course content ready for interactive learning</span>
+                                </div>
+                                <Link href={'/course/' + course?.cid}>
+                                    <Button size="sm" className="gap-1.5">
+                                        Open Player <ArrowRight className="h-3.5 w-3.5" />
+                                    </Button>
+                                </Link>
+                            </div>
+                        ) : (
+                            <Link href={'/course/' + course?.cid}>
+                                <Button className="gap-2 shadow-sm">
+                                    <PlayCircle className="h-4 w-4" />
+                                    {hasContent ? 'Start Interactive Course' : 'Continue Learning'}
+                                </Button>
+                            </Link>
+                        )}
+                    </div>
+                </div>
+
+                {course?.bannerImageUrl && (
+                    <div className="w-full lg:w-[320px] flex-shrink-0">
+                        <div className="relative aspect-video rounded-lg overflow-hidden border border-border/70 shadow-sm bg-muted">
+                            <Image
+                                src={course.bannerImageUrl}
+                                alt="Course Banner"
+                                fill
+                                sizes="(max-width: 1024px) 100vw, 320px"
+                                className="object-cover"
+                            />
+                        </div>
+                    </div>
                 )}
             </div>
-            {course?.bannerImageUrl && (
-                <div className="w-full md:w-[350px] flex-shrink-0">
-                    <Image
-                        src={course.bannerImageUrl}
-                        alt="Banner Image"
-                        width={600}
-                        height={340}
-                        className="w-full object-cover rounded-xl shadow-sm aspect-video"
-                    />
-                </div>
-            )}
 
             <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
-                <DialogContent className="sm:max-w-md" showCloseButton={false}>
-                    <DialogHeader className="text-center">
-                        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-lg shadow-emerald-500/30">
-                            <Sparkles className="h-8 w-8 text-white" />
+                <DialogContent className="sm:max-w-md border-border/70" showCloseButton={false}>
+                    <DialogHeader className="text-center pt-2">
+                        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+                            <Sparkles className="h-7 w-7" />
                         </div>
-                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-emerald-500 to-emerald-700 bg-clip-text text-transparent">
-                            Congratulations!
+                        <DialogTitle className="text-xl font-bold text-foreground">
+                            Curriculum Generated!
                         </DialogTitle>
-                        <DialogDescription className="text-base mt-3 space-y-3">
-                            <span className="block">
-                                Wow! Your personalized course has been successfully generated. You can scroll down in the dashboard and find your personalized course listed there. Enroll in that course and keep learning!
+                        <DialogDescription className="text-sm text-muted-foreground mt-2 space-y-3">
+                            <span className="block leading-relaxed">
+                                Your personalized AI learning materials, practice concepts, and interactive syllabus have been compiled.
                             </span>
-                            <span className="block text-foreground/80 font-medium italic border-l-2 border-emerald-500 pl-3 mt-4">
-                                I am always watching you. I am here to help you learn concepts clearly based on your adaptation.
+                            <span className="block text-foreground/90 font-medium text-xs bg-muted/40 p-3 rounded-lg border border-border/50 text-left">
+                                “KnowGrow adapts as you learn. We’ll dynamically calibrate quizzes and concept reviews based on your comprehension rate.”
                             </span>
                         </DialogDescription>
                     </DialogHeader>
-                    <DialogFooter className="flex flex-col sm:flex-row gap-2 mt-4">
+                    <DialogFooter className="flex flex-col sm:flex-row gap-2.5 mt-5">
                         <Button
                             variant="outline"
                             onClick={() => {
@@ -291,7 +333,7 @@ function CourseInfo({ course, viewCourse }) {
                             className="flex-1"
                         >
                             <Eye className="mr-2 h-4 w-4" />
-                            View Course Here
+                            Review Chapters
                         </Button>
                         <Button
                             onClick={() => {
@@ -299,15 +341,15 @@ function CourseInfo({ course, viewCourse }) {
                                 invalidateDashboard();
                                 router.push('/workspace');
                             }}
-                            className="flex-1 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700"
+                            className="flex-1"
                         >
-                            Go to Dashboard
+                            Back to Dashboard
                         </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
         </div>
-    )
+    );
 }
 
 export default CourseInfo;

@@ -5,33 +5,35 @@ import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Button } from "../../@/components/ui/button";
 
-export default function GlobalThemeToggle() {
+export default function GlobalThemeToggle({ className }) {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
-  // When mounted on client, now we can show the UI
   useEffect(() => setMounted(true), []);
 
   if (!mounted) {
     return (
-      <Button variant="ghost" size="icon" className="rounded-full">
-        <Sun className="h-5 w-5" />
+      <Button variant="ghost" size="icon" className={`h-9 w-9 rounded-lg border border-border/50 text-muted-foreground ${className || ""}`}>
+        <Sun className="h-4 w-4" />
         <span className="sr-only">Toggle theme</span>
       </Button>
     );
   }
 
+  const isDark = theme === "dark";
+
   return (
     <Button
       variant="ghost"
       size="icon"
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className={`h-9 w-9 rounded-lg border border-border/60 bg-card/70 hover:bg-accent hover:text-foreground transition-all duration-200 ${className || ""}`}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
-      {theme === "dark" ? (
-        <Sun className="h-5 w-5 text-yellow-400" />
+      {isDark ? (
+        <Sun className="h-4 w-4 text-amber-400 transition-transform duration-200 rotate-0 hover:rotate-45" />
       ) : (
-        <Moon className="h-5 w-5 text-gray-700" />
+        <Moon className="h-4 w-4 text-foreground/80 transition-transform duration-200 rotate-0 hover:-rotate-12" />
       )}
       <span className="sr-only">Toggle theme</span>
     </Button>

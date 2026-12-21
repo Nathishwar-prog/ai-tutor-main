@@ -13,9 +13,12 @@ import {
   Menu,
   X,
   Shield,
-  BarChart3
+  BarChart3,
+  Sparkles
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import GlobalThemeToggle from "../../../_components/GlobalThemeToggle";
 import { toast } from "sonner";
 
 export default function AdminLayoutClient({ children, admin }) {
@@ -37,81 +40,97 @@ export default function AdminLayoutClient({ children, admin }) {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <header className="bg-white dark:bg-slate-800 border-b sticky top-0 z-50">
-        <div className="flex items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-4">
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      {/* Admin Top Header */}
+      <header className="bg-card/80 backdrop-blur-md border-b border-border/70 sticky top-0 z-50">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3">
+          <div className="flex items-center gap-3">
             <Button
               variant="ghost"
-              size="icon"
+              size="sm"
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="lg:hidden"
+              className="lg:hidden h-8 w-8 p-0"
             >
-              {isSidebarOpen ? <X /> : <Menu />}
+              {isSidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </Button>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-                <Shield className="h-6 w-6 text-white" />
+
+            <Link href="/admin/dashboard" className="flex items-center gap-2.5">
+              <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
+                <Shield className="h-4 w-4" />
               </div>
               <div>
-                <h1 className="text-xl font-bold">Admin Dashboard</h1>
-                <p className="text-xs text-muted-foreground">KnowGrow Platform</p>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-sm font-bold text-foreground">Admin Console</h1>
+                  <Badge variant="subtle" className="text-primary text-[10px]">Ops</Badge>
+                </div>
+                <p className="text-[10px] text-muted-foreground">KnowGrow Platform Management</p>
               </div>
-            </div>
+            </Link>
           </div>
-          <div className="flex items-center gap-4">
+
+          <div className="flex items-center gap-3">
+            <GlobalThemeToggle />
+
             <div className="text-right hidden sm:block">
-              <p className="text-sm font-semibold">{admin?.name}</p>
-              <p className="text-xs text-muted-foreground">{admin?.email}</p>
+              <p className="text-xs font-semibold text-foreground">{admin?.name || "Administrator"}</p>
+              <p className="text-[10px] text-muted-foreground">{admin?.email}</p>
             </div>
+
             <Button
               variant="outline"
+              size="sm"
               onClick={handleLogout}
-              className="flex items-center gap-2"
+              className="gap-1.5 text-xs h-8"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Logout</span>
             </Button>
           </div>
         </div>
       </header>
 
-      <div className="flex">
+      <div className="flex flex-1">
+        {/* Sidebar Nav */}
         <aside
           className={`${
             isSidebarOpen ? "translate-x-0" : "-translate-x-full"
-          } lg:translate-x-0 fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white dark:bg-slate-800 border-r transition-transform duration-300 ease-in-out pt-16 lg:pt-0`}
+          } lg:translate-x-0 fixed lg:static inset-y-0 left-0 z-40 w-56 bg-card border-r border-border/70 transition-transform duration-200 ease-in-out pt-16 lg:pt-0 flex flex-col`}
         >
-          <nav className="p-4 space-y-2 mt-4">
+          <nav className="p-3 space-y-1 mt-2 flex-1">
             {menuItems.map((item, index) => {
               const isActive = pathname === item.path;
               return (
                 <Link
                   key={index}
                   href={item.path}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                     isActive
-                      ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-semibold"
-                      : "hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
+                      ? "bg-primary/10 text-primary font-semibold border border-primary/20"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
                   }`}
                 >
-                  <item.icon className="h-5 w-5" />
+                  <item.icon className="h-4 w-4" />
                   <span>{item.title}</span>
                 </Link>
               );
             })}
           </nav>
+
+          <div className="p-3 border-t border-border/50">
+            <Link href="/workspace">
+              <Button variant="ghost" size="sm" className="w-full justify-start text-xs text-muted-foreground gap-2">
+                <LayoutDashboard className="h-3.5 w-3.5" />
+                Return to Workspace
+              </Button>
+            </Link>
+          </div>
         </aside>
 
-        <main className="flex-1 p-6 lg:p-8">{children}</main>
+        {/* Content View */}
+        <main className="flex-1 p-6 overflow-y-auto bg-background">
+          {children}
+        </main>
       </div>
-
-      {isSidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
-          onClick={() => setIsSidebarOpen(false)}
-        />
-      )}
     </div>
   );
 }

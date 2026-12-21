@@ -75,7 +75,7 @@ function TestimonialCard({ testimonial, index }) {
     return (
         <div
             ref={ref}
-            className={`bg-white rounded-2xl p-6 border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
+            className={`bg-card rounded-2xl p-6 border border-border shadow-sm hover:shadow-md transition-all duration-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
             style={{ transitionDelay: `${index * 100}ms` }}
         >
             <div className="flex items-start gap-4 mb-4">
@@ -83,8 +83,8 @@ function TestimonialCard({ testimonial, index }) {
                     {testimonial.avatar}
                 </div>
                 <div className="flex-1">
-                    <h4 className="font-semibold text-gray-900">{testimonial.name}</h4>
-                    <p className="text-sm text-gray-500">{testimonial.role}</p>
+                    <h4 className="font-semibold text-foreground">{testimonial.name}</h4>
+                    <p className="text-sm text-muted-foreground">{testimonial.role}</p>
                 </div>
                 <Quote className="w-8 h-8 text-green-200" />
             </div>
@@ -95,9 +95,9 @@ function TestimonialCard({ testimonial, index }) {
                 ))}
             </div>
 
-            <p className="text-gray-600 leading-relaxed mb-4">{testimonial.text}</p>
+            <p className="text-muted-foreground leading-relaxed mb-4">{testimonial.text}</p>
 
-            <div className="inline-block bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-medium">
+            <div className="inline-block bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium">
                 {testimonial.highlight}
             </div>
         </div>
@@ -123,17 +123,17 @@ export default function TestimonialsSection() {
     }, []);
 
     return (
-        <section className="py-24 bg-gradient-to-b from-white to-gray-50">
+        <section className="py-24 bg-background">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div ref={headerRef} className={`text-center max-w-3xl mx-auto mb-16 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
                     <div className="inline-flex items-center gap-2 bg-yellow-100 text-yellow-700 px-4 py-2 rounded-full text-sm font-medium mb-4">
                         <Star className="w-4 h-4 fill-yellow-500" />
                         Loved by Learners
                     </div>
-                    <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
+                    <h2 className="text-3xl sm:text-4xl lg:text-4xl font-semibold tracking-tight text-foreground mb-4">
                         What Our Community Says
                     </h2>
-                    <p className="text-lg text-gray-600">
+                    <p className="text-lg text-muted-foreground">
                         Join thousands of learners who have transformed their careers with KnowGrow.
                     </p>
                 </div>

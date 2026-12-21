@@ -1,70 +1,49 @@
-// CheatsheetCard.jsx
 "use client";
 
 import React from "react";
-import Link from "next/link"; // Import Link for navigation
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../../@/components/ui/card";
-import { BookOpen, Zap } from "lucide-react";
+import Link from "next/link";
+import { BookOpen, Zap, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
-/**
- * Renders a card that links to a separate page for a cheatsheet.
- * @param {object} props
- * @param {object} props.cheatsheet - The cheatsheet object with name, description, benefits, advice, and linkPath.
- */
 const CheatsheetCard = ({ cheatsheet }) => {
     return (
-        // Wrap the entire card in a Link component.
-        // It will navigate to the path defined in your data (e.g., /cheatsheets/react-hooks)
-        <Link href={cheatsheet.linkPath} passHref>
-            <Card
-                className="group cursor-pointer hover:shadow-xl transition-all duration-300 border-2 hover:border-primary/50 flex flex-col justify-between h-full"
-            >
-                <CardHeader className="pb-3">
+        <Link href={cheatsheet.linkPath} className="block group">
+            <div className="rounded-xl border border-border/70 bg-card p-5 shadow-sm hover:border-border hover:shadow-md transition-all flex flex-col justify-between h-full space-y-4">
+                <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                        <CardTitle className="text-xl font-bold group-hover:text-primary transition-colors">
+                        <h3 className="font-bold text-base text-foreground group-hover:text-primary transition-colors">
                             {cheatsheet.name}
-                        </CardTitle>
-                        {cheatsheet.icon}
-                    </div>
-                    <CardDescription className="pt-1 min-h-[40px]">
-                        {cheatsheet.description}
-                    </CardDescription>
-                </CardHeader>
-                
-                <CardContent className="space-y-4 flex-1">
-                    {/* Benefits Section */}
-                    <div>
-                        <h3 className="text-sm font-semibold text-green-600 dark:text-green-400 mb-1 flex items-center">
-                            <Zap className="h-4 w-4 mr-1.5" />
-                            Key Benefits:
                         </h3>
-                        <ul className="list-disc ml-6 space-y-0.5 text-sm text-gray-700 dark:text-gray-300">
-                            {/* Show first 2 benefits */}
+                        <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center flex-shrink-0">
+                            {cheatsheet.icon}
+                        </div>
+                    </div>
+                    
+                    <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                        {cheatsheet.description}
+                    </p>
+
+                    {/* Benefits */}
+                    <div className="space-y-1.5 pt-1">
+                        <span className="text-[11px] font-semibold text-primary uppercase tracking-wider block">
+                            Key Focus:
+                        </span>
+                        <ul className="space-y-1 text-xs text-foreground/90">
                             {cheatsheet.benefits.slice(0, 2).map((benefit, index) => (
-                                <li key={index} className="truncate">{benefit}</li>
+                                <li key={index} className="flex items-center gap-2 truncate">
+                                    <CheckCircle2 className="h-3.5 w-3.5 text-primary flex-shrink-0" />
+                                    <span className="truncate">{benefit}</span>
+                                </li>
                             ))}
                         </ul>
                     </div>
-                    
-                    {/* Advice Section */}
-                    <div>
-                        <h3 className="text-sm font-semibold text-yellow-700 dark:text-yellow-400 mb-1">
-                            Advice:
-                        </h3>
-                        <p className="text-sm italic text-gray-600 dark:text-gray-400">
-                            {cheatsheet.advice}
-                        </p>
-                    </div>
-                </CardContent>
-                
-                {/* Link/Action Footer */}
-                <div className="px-6 pb-6 pt-3 border-t border-dashed">
-                    <div className="flex items-center text-sm font-medium text-primary hover:text-primary/80 group-hover:underline transition-colors">
-                        View Cheatsheet
-                        <BookOpen className="h-4 w-4 ml-2" />
-                    </div>
                 </div>
-            </Card>
+
+                <div className="pt-3 border-t border-border/50 flex items-center justify-between text-xs font-semibold text-primary">
+                    <span>Explore Syntax Guide</span>
+                    <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
+                </div>
+            </div>
         </Link>
     );
 };

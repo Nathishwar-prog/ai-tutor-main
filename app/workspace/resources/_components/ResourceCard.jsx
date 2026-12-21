@@ -9,24 +9,29 @@ export default function ResourceCard({ title, description, icon: Icon, href }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="group relative flex flex-col p-6 bg-background border rounded-2xl transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 hover:border-primary/20 hover:-translate-y-1"
+      className="group rounded-xl border border-border/70 bg-card p-5 shadow-sm hover:border-border hover:shadow-md transition-all flex flex-col justify-between"
     >
-      <div className="flex items-start justify-between mb-4">
-        <div className="p-3 bg-primary/10 rounded-xl group-hover:scale-110 transition-transform duration-300">
-          <Icon className="h-6 w-6 text-primary" />
+      <div>
+        <div className="flex items-start justify-between mb-3">
+          <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center transition-transform group-hover:scale-105">
+            <Icon className="h-4 w-4" />
+          </div>
+          <ArrowUpRight className="h-4 w-4 text-muted-foreground opacity-60 group-hover:text-primary group-hover:opacity-100 transition-all" />
         </div>
-        <ArrowUpRight className="h-5 w-5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        
+        <h3 className="text-sm font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">
+          {title}
+        </h3>
+        
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          {description}
+        </p>
       </div>
-      
-      <h3 className="text-lg font-bold mb-2 group-hover:text-primary transition-colors">
-        {title}
-      </h3>
-      
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        {description}
-      </p>
-      
-      <div className="absolute inset-0 border-2 border-primary/0 rounded-2xl group-hover:border-primary/5 transition-all duration-300" />
+
+      <div className="pt-4 mt-2 flex items-center text-[11px] font-medium text-primary">
+        <span>View Resource</span>
+        <ArrowUpRight className="h-3 w-3 ml-1" />
+      </div>
     </a>
   );
 }

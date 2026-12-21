@@ -1,14 +1,14 @@
-"use client"
+"use client";
 
 import React, { useEffect, useState, useCallback } from "react";
 import { Input } from "../../../@/components/ui/input";
 import { Button } from "../../../@/components/ui/button";
-import { Search, Loader2, AlertCircle, RefreshCw } from "lucide-react";
+import { Badge } from "../../../@/components/ui/badge";
+import { Search, Loader2, AlertCircle, RefreshCw, Compass, Sparkles } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import axios from "axios";
 import CourseCard from "../_components/CourseCard";
 import { Skeleton } from "../../../@/components/ui/skeleton";
-import { Card, CardContent } from "../../../@/components/ui/card";
 
 function Explore() {
     const [courseList, setCourseList] = useState([]);
@@ -20,10 +20,12 @@ function Explore() {
     const { user } = useUser();
 
     useEffect(() => {
-        user && GetCourseList();
+        if (user) {
+            GetCourseList();
+        }
     }, [user]);
 
-    // Debounced search effect
+    // Debounced search
     useEffect(() => {
         const timeoutId = setTimeout(() => {
             if (searchQuery.trim() === "") {
@@ -31,7 +33,7 @@ function Explore() {
             } else {
                 handleSearch();
             }
-        }, 300); // 300ms debounce
+        }, 300);
 
         return () => clearTimeout(timeoutId);
     }, [searchQuery]);
@@ -41,11 +43,10 @@ function Explore() {
             setIsLoading(true);
             setError(null);
             const result = await axios.get('/api/courses?courseId=0');
-            console.log(result.data);
             setCourseList(result.data.data || []);
             setFilteredCourses(result.data.data || []);
-        } catch (error) {
-            console.error('Error fetching courses:', error);
+        } catch (err) {
+            console.error('Error fetching courses:', err);
             setError('Failed to load courses. Please try again.');
         } finally {
             setIsLoading(false);
@@ -60,12 +61,10 @@ function Explore() {
 
         setIsSearching(true);
         try {
-            // Use server-side search for better performance
             const result = await axios.get(`/api/courses?courseId=0&search=${encodeURIComponent(searchQuery)}`);
             setFilteredCourses(result.data.data || []);
-        } catch (error) {
-            console.error('Search error:', error);
-            // Fallback to client-side search if server search fails
+        } catch (err) {
+            console.error('Search error:', err);
             const filtered = courseList.filter(course => {
                 const courseJson = course?.courseJson?.course;
                 const searchLower = searchQuery.toLowerCase();
@@ -90,132 +89,133 @@ function Explore() {
     };
 
     return ( 
-        <div>
-            <div className="flex items-center justify-between mb-6">
-                <h2 className='font-bold text-3xl'>Explore More Courses</h2>
+        <div className="space-y-6 pb-12">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/70 pb-4">
+                <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                        <h1 className="font-bold text-2xl tracking-tight text-foreground">Explore Courses</h1>
+                        <Badge variant="subtle" className="text-primary text-[10px]">Catalog</Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                        Browse community-curated courses and AI-generated engineering curricula
+                    </p>
+                </div>
+
                 <Button 
                     variant="outline" 
+                    size="sm"
                     onClick={GetCourseList}
                     disabled={isLoading}
-                    className="flex items-center gap-2"
+                    className="gap-1.5 text-xs h-8"
                 >
-                    <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
                     Refresh
                 </Button>
             </div>
             
-            {/* Enhanced Search Bar */}
-            <div className='flex gap-3 max-w-2xl mb-6'>
+            {/* Search Input */}
+            <div className="flex gap-2 max-w-xl">
                 <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
-                        placeholder="Search courses by name, description..." 
+                        placeholder="Search courses by topic, language, or concept..." 
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        onKeyPress={handleKeyPress}
-                        className="pl-10 h-12 text-base"
+                        onKeyDown={handleKeyPress}
+                        className="pl-9 h-10 text-xs sm:text-sm"
                     />
                 </div>
                 <Button 
                     onClick={handleSearch}
                     disabled={isSearching}
-                    className="h-12 px-6"
+                    size="sm"
+                    className="h-10 px-4 text-xs shadow-sm"
                 >
                     {isSearching ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                        <Search className="h-4 w-4" />
+                        "Search"
                     )}
-                    Search
                 </Button>
             </div>
 
-            {/* Loading State */}
+            {/* Loading Skeleton */}
             {isLoading && (
                 <div className="space-y-4">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Loading courses...</span>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                        <span>Fetching courses...</span>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-5">
-                        {[0,1,2,3,4,5].map((item, index) => (
-                            <Skeleton key={index} className='w-full h-[280px] rounded-xl' />
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        {[0, 1, 2, 3, 4, 5].map((item) => (
+                            <Skeleton key={item} className="w-full h-[260px] rounded-xl" />
                         ))}
                     </div>
                 </div>
             )}
 
-            {/* Error State */}
+            {/* Error Message */}
             {error && (
-                <Card className="border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800">
-                    <CardContent className="flex items-center gap-3 p-6">
-                        <AlertCircle className="h-5 w-5 text-red-500" />
-                        <div>
-                            <h3 className="font-semibold text-red-700 dark:text-red-400">Error Loading Courses</h3>
-                            <p className="text-sm text-red-600 dark:text-red-300">{error}</p>
-                        </div>
-                        <Button 
-                            variant="outline" 
-                            size="sm" 
-                            onClick={GetCourseList}
-                            className="ml-auto"
-                        >
-                            Retry
-                        </Button>
-                    </CardContent>
-                </Card>
+                <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-xs text-destructive flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                        <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                        <span>{error}</span>
+                    </div>
+                    <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={GetCourseList}
+                        className="h-7 text-xs"
+                    >
+                        Retry
+                    </Button>
+                </div>
             )}
 
             {/* Courses Grid */}
             {!isLoading && !error && (
-                <>
-                    {/* Results Count */}
-                    <div className="mb-4">
-                        <p className="text-sm text-muted-foreground">
+                <div className="space-y-4">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span>
                             {searchQuery ? (
                                 `Found ${filteredCourses.length} course${filteredCourses.length !== 1 ? 's' : ''} matching "${searchQuery}"`
                             ) : (
-                                `Showing ${filteredCourses.length} course${filteredCourses.length !== 1 ? 's' : ''}`
+                                `Showing ${filteredCourses.length} available course${filteredCourses.length !== 1 ? 's' : ''}`
                             )}
-                        </p>
+                        </span>
+                        {searchQuery && (
+                            <button
+                                onClick={() => {
+                                    setSearchQuery("");
+                                    setFilteredCourses(courseList);
+                                }}
+                                className="text-primary hover:underline text-xs"
+                            >
+                                Clear search
+                            </button>
+                        )}
                     </div>
 
-                    {/* No Results */}
-                    {filteredCourses.length === 0 && !isLoading && (
-                        <Card className="border-dashed">
-                            <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                                <Search className="h-12 w-12 text-muted-foreground mb-4" />
-                                <h3 className="text-lg font-semibold mb-2">No courses found</h3>
-                                <p className="text-muted-foreground mb-4">
-                                    {searchQuery ? 
-                                        `No courses match your search "${searchQuery}". Try different keywords.` :
-                                        "No courses are available at the moment."
-                                    }
+                    {filteredCourses.length === 0 ? (
+                        <div className="rounded-xl border border-dashed border-border/70 p-12 text-center bg-card/40 space-y-3">
+                            <Compass className="h-10 w-10 text-muted-foreground/40 mx-auto" />
+                            <div className="space-y-1">
+                                <h3 className="text-base font-semibold text-foreground">No matching courses</h3>
+                                <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+                                    {searchQuery 
+                                        ? `No courses matched "${searchQuery}". Try different keywords or generate a course using AI.`
+                                        : "No courses are currently available in the public catalog."}
                                 </p>
-                                {searchQuery && (
-                                    <Button 
-                                        variant="outline" 
-                                        onClick={() => {
-                                            setSearchQuery("");
-                                            setFilteredCourses(courseList);
-                                        }}
-                                    >
-                                        Clear Search
-                                    </Button>
-                                )}
-                            </CardContent>
-                        </Card>
-                    )}
-
-                    {/* Courses Grid */}
-                    {filteredCourses.length > 0 && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-5">
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                             {filteredCourses.map((course, index) => (
                                 <CourseCard course={course} key={course.cid || index} />
                             ))}
                         </div>
                     )}
-                </>
+                </div>
             )}
         </div>
     );

@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useContext, useMemo } from "react";
 import {
   Accordion,
@@ -6,24 +8,23 @@ import {
   AccordionTrigger,
 } from "../../../@/components/ui/accordion";
 import { SelectedChapterIndexContext } from "../../../context/SelectedChapterIndexContext";
-import { CircularProgress } from "../../../@/components/ui/circular-progress";
 import { getDisplayTitle, sanitizeSubTopic } from "../../../@/lib/titleSanitizer";
+import { CheckCircle2, Circle, BookOpen, Layers } from "lucide-react";
 
 function getChapterSubTopics(chapter) {
   if (chapter?.subTopics && Array.isArray(chapter.subTopics) && chapter.subTopics.length > 0) {
     return chapter.subTopics;
   }
-  
+
   const courseDataTopics = chapter?.courseData?.topics;
   if (courseDataTopics && Array.isArray(courseDataTopics)) {
     return courseDataTopics;
   }
-  
+
   return [];
 }
 
 function ChapterListSidebar({ courseInfo }) {
-  const course = courseInfo?.courses;
   const enrollCourse = courseInfo?.enrollCourse;
   const courseContent = courseInfo?.courses?.courseContent;
   const { selectedChapterIndex, setSelectedChapterIndex } = useContext(
@@ -33,7 +34,7 @@ function ChapterListSidebar({ courseInfo }) {
 
   const chaptersWithData = useMemo(() => {
     if (!courseContent || !Array.isArray(courseContent)) return [];
-    
+
     return courseContent
       .map((chapter, index) => {
         const orderIndex = chapter?.orderIndex ?? index;
@@ -49,38 +50,40 @@ function ChapterListSidebar({ courseInfo }) {
       .sort((a, b) => a.displayIndex - b.displayIndex);
   }, [courseContent]);
 
-  const progressValue = useMemo(() => {
+  const progressPercent = useMemo(() => {
     const total = chaptersWithData.length;
     if (total === 0) return 0;
-    return (completedChapter.length / total) * 100;
+    return Math.round((completedChapter.length / total) * 100);
   }, [chaptersWithData.length, completedChapter.length]);
 
   return (
-    <div className="w-80 h-full p-0 overflow-hidden">
-      <div className="bg-gradient-to-b from-emerald-600 to-emerald-700 text-white p-5">
-        <div className="flex items-center gap-4">
-          <CircularProgress 
-            value={progressValue} 
-            size={60} 
-            strokeWidth={5}
-            showLabel={false}
-            gradientId="sidebar-progress"
-            className="[&_span]:text-lg [&_span]:!text-white"
+    <div className="flex flex-col h-full bg-card/40">
+      {/* Progress Header */}
+      <div className="p-4 border-b border-border/70 bg-card">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+            <Layers className="h-3.5 w-3.5 text-primary" />
+            Course progress
+          </span>
+          <span className="text-xs font-bold text-primary">
+            {progressPercent}%
+          </span>
+        </div>
+        <div className="h-1.5 w-full bg-secondary rounded-full overflow-hidden">
+          <div
+            className="h-full bg-primary transition-all duration-500 rounded-full"
+            style={{ width: `${progressPercent}%` }}
           />
-          <div>
-            <h2 className="font-bold text-lg">Course Progress</h2>
-            <p className="text-emerald-100 text-xs">
-              {completedChapter.length} of {chaptersWithData.length} chapters
-            </p>
-          </div>
+        </div>
+        <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
+          <span>{completedChapter.length} of {chaptersWithData.length} completed</span>
+          <span>{chaptersWithData.length - completedChapter.length} remaining</span>
         </div>
       </div>
-      <div className="h-[calc(100%-100px)] overflow-y-auto p-5 bg-secondary dark:bg-[color:oklch(0.18_0.03_150)]">
-        <div className="mb-3 flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-lime-300"></span>
-          <span className="text-xs text-emerald-700 dark:text-emerald-300">Interactive Syllabus</span>
-        </div>
-        <Accordion type="single" collapsible>
+
+      {/* Chapter List */}
+      <div className="flex-1 overflow-y-auto p-3 space-y-1">
+        <Accordion type="single" collapsible defaultValue={chaptersWithData[selectedChapterIndex]?.uniqueKey}>
           {chaptersWithData.map((chapter) => {
             const { uniqueKey, originalIndex, normalizedTitle, chapterSubTopics } = chapter;
             const isSelected = selectedChapterIndex === originalIndex;
@@ -90,49 +93,73 @@ function ChapterListSidebar({ courseInfo }) {
               <AccordionItem
                 value={uniqueKey}
                 key={uniqueKey}
-                onClick={() => setSelectedChapterIndex(originalIndex)}
+                className="border-none mb-1.5"
               >
-                <AccordionTrigger
-                  className={`text-sm font-medium rounded-md px-3 py-2 border transition-colors ${
+                <div
+                  className={`rounded-lg border transition-all text-left overflow-hidden ${
                     isSelected
-                      ? "bg-white text-emerald-800 border-emerald-300"
-                      : "bg-card hover:bg-emerald-50 border-transparent"
-                  } ${isCompleted ? 'ring-1 ring-emerald-300' : ''}`}
-                  onClick={() => setSelectedChapterIndex(originalIndex)}
+                      ? "bg-primary/10 border-primary/40 shadow-sm"
+                      : "bg-card hover:bg-accent/40 border-border/60"
+                  }`}
                 >
-                  {originalIndex + 1}. {normalizedTitle}
-                </AccordionTrigger>
+                  <AccordionTrigger
+                    className="px-3 py-2.5 hover:no-underline text-xs"
+                    onClick={() => setSelectedChapterIndex(originalIndex)}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                      {isCompleted ? (
+                        <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0" />
+                      ) : (
+                        <div
+                          className={`h-4 w-4 rounded-full border flex items-center justify-center text-[10px] font-semibold flex-shrink-0 ${
+                            isSelected
+                              ? "border-primary text-primary bg-primary/10"
+                              : "border-border text-muted-foreground"
+                          }`}
+                        >
+                          {originalIndex + 1}
+                        </div>
+                      )}
+                      <span
+                        className={`font-medium truncate text-left ${
+                          isSelected ? "text-primary font-semibold" : "text-foreground"
+                        }`}
+                      >
+                        {normalizedTitle}
+                      </span>
+                    </div>
+                  </AccordionTrigger>
 
-                <AccordionContent asChild>
-                  <div className="">
-                    {chapterSubTopics.length > 0 ? (
-                      chapterSubTopics.map((topic, topicIndex) => {
-                        const rawText = typeof topic === 'string' 
-                          ? topic 
-                          : topic?.topic || topic?.name || '';
-                        
-                        const topicText = sanitizeSubTopic(rawText);
-                        
-                        if (!topicText) return null;
-                        
-                        return (
-                          <h2 
-                            key={`${uniqueKey}-topic-${topicIndex}`}
-                            className={`p-2 my-1 rounded-lg transition-colors border
-                              ${isCompleted 
-                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200' 
-                                : 'bg-white dark:bg-[color:oklch(0.21_0.03_150)] border-transparent text-foreground'
-                              }`}
-                          >
-                            {topicText}
-                          </h2>
-                        );
-                      })
-                    ) : (
-                      <p className="p-2 text-sm text-muted-foreground">No topics available</p>
-                    )}
-                  </div>
-                </AccordionContent>
+                  <AccordionContent className="px-3 pb-3 pt-0">
+                    <div className="pl-6 border-l border-border/70 ml-2 space-y-1.5 mt-1">
+                      {chapterSubTopics.length > 0 ? (
+                        chapterSubTopics.map((topic, topicIndex) => {
+                          const rawText =
+                            typeof topic === "string"
+                              ? topic
+                              : topic?.topic || topic?.name || "";
+                          const topicText = sanitizeSubTopic(rawText);
+
+                          if (!topicText) return null;
+
+                          return (
+                            <button key={`${uniqueKey}-topic-${topicIndex}`}
+                              onClick={() => setSelectedChapterIndex(originalIndex, topicIndex)}
+                              className="text-xs text-muted-foreground hover:text-foreground py-1 px-2 rounded-md hover:bg-muted/40 transition-colors cursor-pointer flex items-center gap-2"
+                            >
+                              <span className="h-1 w-1 rounded-full bg-border flex-shrink-0" />
+                              <span className="truncate">{topicText}</span>
+                            </button>
+                          );
+                        })
+                      ) : (
+                        <p className="text-xs text-muted-foreground py-1">
+                          Core conceptual overview
+                        </p>
+                      )}
+                    </div>
+                  </AccordionContent>
+                </div>
               </AccordionItem>
             );
           })}

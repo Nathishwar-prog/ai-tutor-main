@@ -7,321 +7,380 @@ import EnrollCourseCard from "./_components/EnrollCourseCard";
 import RecommendedCourses from "./_components/RecommendedCourses";
 import ProgressDashboard from "./_components/ProgressDashboard";
 import StudyTimer from "./_components/StudyTimer";
-// import StudyGroups from "./_components/StudyGroups";
 import WeakConceptsIndicator from "./_components/WeakConceptsIndicator";
 import AILearningInsights from "./_components/AILearningInsights";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, AlertCircle, RefreshCw, BookOpen, Plus, Trophy, Star, Award, Target } from "lucide-react";
+import { 
+  Loader2, 
+  AlertCircle, 
+  RefreshCw, 
+  BookOpen, 
+  Plus, 
+  Trophy, 
+  Star, 
+  Award, 
+  Target,
+  BrainCircuit,
+  HelpCircle,
+  Lightbulb,
+  Compass,
+  ArrowRight
+} from "lucide-react";
 import AddNewCourseDialog from "./_components/AddNewCourseDialog";
 import LearningStreak from "./_components/LearningStreak";
 import { OnboardingTour } from "@/components/ui/onboarding-tour";
 import { useDashboard } from "../../context/DashboardContext";
 import axios from "axios";
+import Link from "next/link";
 
 function AchievementsSection({ achievements, loading }) {
-    const achievementIcons = {
-        "first_course": <BookOpen className="w-6 h-6" />,
-        "quiz_master": <Target className="w-6 h-6" />,
-        "streak_7": <Star className="w-6 h-6" />,
-        "streak_30": <Trophy className="w-6 h-6" />,
-        "course_completed": <Award className="w-6 h-6" />
-    };
+  const achievementIcons = {
+    "first_course": <BookOpen className="w-5 h-5 text-amber-500" />,
+    "quiz_master": <Target className="w-5 h-5 text-indigo-500" />,
+    "streak_7": <Star className="w-5 h-5 text-amber-500 fill-amber-500" />,
+    "streak_30": <Trophy className="w-5 h-5 text-amber-500" />,
+    "course_completed": <Award className="w-5 h-5 text-emerald-500" />
+  };
 
-    if (loading) {
-        return (
-            <div className="mb-10">
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className='font-bold text-xl bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent'>
-                        Your Achievements
-                    </h2>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {[0, 1, 2].map((item, index) => (
-                        <Skeleton key={index} className='w-full h-[100px] rounded-xl' />
-                    ))}
-                </div>
-            </div>
-        );
-    }
-
-    if (!achievements || achievements.length === 0) return null;
-
+  if (loading) {
     return (
-        <div className="mb-10">
-            <div className="flex items-center justify-between mb-4">
-                <h2 className='font-bold text-xl bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent'>
-                    Your Achievements
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                    {achievements.length} achievement{achievements.length !== 1 ? 's' : ''}
-                </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {achievements.map((achievement, index) => (
-                    <div key={achievement.id || index} className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10 border border-amber-200 dark:border-amber-900/30 rounded-xl p-4 flex items-center space-x-4">
-                        <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center text-white shadow-lg shadow-orange-500/20">
-                            {achievementIcons[achievement.achievementType] || <Trophy className="w-6 h-6" />}
-                        </div>
-                        <div>
-                            <h3 className="font-semibold text-foreground">{achievement.achievementName}</h3>
-                            <p className="text-sm text-muted-foreground">{achievement.description}</p>
-                            {achievement.points > 0 && (
-                                <span className="inline-flex items-center text-xs font-medium mt-1 text-amber-600 dark:text-amber-400">
-                                    <Star className="w-3 h-3 mr-1 fill-current" />
-                                    {achievement.points} points
-                                </span>
-                            )}
-                        </div>
-                    </div>
-                ))}
-            </div>
+      <div className="mb-8">
+        <Skeleton className="h-6 w-40 mb-3" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="w-full h-20 rounded-xl" />
+          ))}
         </div>
+      </div>
     );
+  }
+
+  if (!achievements || achievements.length === 0) return null;
+
+  return (
+    <div className="mb-8">
+      <div className="flex items-center justify-between mb-3.5">
+        <div>
+          <h2 className="text-base font-bold tracking-tight text-foreground flex items-center gap-2">
+            <Trophy className="w-4 h-4 text-amber-500" />
+            Your Achievements
+          </h2>
+          <p className="text-xs text-muted-foreground">Milestones unlocked along your path</p>
+        </div>
+        <span className="text-xs font-semibold text-muted-foreground bg-secondary px-2.5 py-1 rounded-full border border-border/50">
+          {achievements.length} unlocked
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        {achievements.map((achievement, index) => (
+          <div 
+            key={achievement.id || index} 
+            className="bg-card border border-border/80 rounded-xl p-3.5 flex items-center gap-3.5 hover:border-amber-500/30 transition-colors shadow-xs"
+          >
+            <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+              {achievementIcons[achievement.achievementType] || <Trophy className="w-5 h-5 text-amber-500" />}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-xs text-foreground truncate">{achievement.achievementName}</h3>
+              <p className="text-[11px] text-muted-foreground truncate">{achievement.description}</p>
+              {achievement.points > 0 && (
+                <span className="inline-flex items-center text-[10px] font-semibold text-amber-600 dark:text-amber-400 mt-0.5">
+                  <Star className="w-2.5 h-2.5 mr-1 fill-current" />
+                  {achievement.points} pts
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function DashboardSkeleton() {
-    return (
-        <div className="space-y-10">
-            <Skeleton className="h-32 w-full rounded-xl" />
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {[0, 1, 2, 3].map((i) => (
-                    <Skeleton key={i} className="h-28 rounded-xl" />
-                ))}
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <Skeleton className="h-96 rounded-xl" />
-                <Skeleton className="h-96 rounded-xl" />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {[0, 1, 2].map((i) => (
-                    <Skeleton key={i} className="h-72 rounded-xl" />
-                ))}
-            </div>
+  return (
+    <div className="space-y-6">
+      <Skeleton className="h-24 w-full rounded-xl" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="lg:col-span-8 space-y-6">
+          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-80 rounded-xl" />
         </div>
-    );
+        <div className="lg:col-span-4 space-y-6">
+          <Skeleton className="h-56 rounded-xl" />
+          <Skeleton className="h-44 rounded-xl" />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function DashboardError({ error, onRetry }) {
-    return (
-        <Card className="border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800">
-            <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                <AlertCircle className="h-12 w-12 text-red-500 mb-4" />
-                <h3 className="text-lg font-semibold text-red-700 dark:text-red-400 mb-2">
-                    Failed to Load Dashboard
-                </h3>
-                <p className="text-sm text-red-600 dark:text-red-300 mb-6 max-w-md">
-                    {error || "Something went wrong while loading your dashboard. Please try again."}
-                </p>
-                <Button onClick={onRetry} variant="outline" className="gap-2">
-                    <RefreshCw className="h-4 w-4" />
-                    Try Again
-                </Button>
-            </CardContent>
-        </Card>
-    );
+  return (
+    <Card className="border-destructive/30 bg-destructive/5">
+      <CardContent className="flex flex-col items-center justify-center py-10 text-center">
+        <AlertCircle className="h-10 w-10 text-destructive mb-3" />
+        <h3 className="text-base font-semibold text-foreground mb-1">
+          Failed to Load Dashboard
+        </h3>
+        <p className="text-xs text-muted-foreground mb-4 max-w-sm">
+          {error || "Something went wrong while loading your dashboard. Please try again."}
+        </p>
+        <Button onClick={onRetry} variant="outline" size="sm" className="gap-2">
+          <RefreshCw className="h-3.5 w-3.5" />
+          Try Again
+        </Button>
+      </CardContent>
+    </Card>
+  );
 }
 
 function Workspace() {
-    const { data, loading, error, refresh, isReady } = useDashboard();
-    const [showOnboarding, setShowOnboarding] = useState(false);
+  const { data, loading, error, refresh, isReady } = useDashboard();
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
-    const enrolledCourses = data?.courses?.enrolled || [];
-    const userCourses = data?.courses?.created || [];
-    const achievements = data?.achievements || [];
-    const progress = data?.progress || null;
-    const recentActivity = data?.recentActivity || [];
-    const isOnboarded = data?.user?.isOnboarded ?? true;
+  const enrolledCourses = data?.courses?.enrolled || [];
+  const userCourses = data?.courses?.created || [];
+  const achievements = data?.achievements || [];
+  const progress = data?.progress || null;
+  const recentActivity = data?.recentActivity || [];
+  const isOnboarded = data?.user?.isOnboarded ?? true;
 
-    useEffect(() => {
-        if (isReady && !isOnboarded) {
-            setTimeout(() => setShowOnboarding(true), 500);
-        }
-    }, [isReady, isOnboarded]);
-
-    const handleOnboardingComplete = async () => {
-        setShowOnboarding(false);
-        try {
-            await axios.patch('/api/user', { isOnboarded: true });
-        } catch (err) {
-            console.error('Error updating onboarding status:', err);
-        }
-    };
-
-    if (loading && !data) {
-        return (
-            <div>
-                <WelcomeBanner />
-                <div className="mt-6">
-                    <DashboardSkeleton />
-                </div>
-            </div>
-        );
+  useEffect(() => {
+    if (isReady && !isOnboarded) {
+      setTimeout(() => setShowOnboarding(true), 500);
     }
+  }, [isReady, isOnboarded]);
 
-    if (error && !data) {
-        return (
-            <div>
-                <WelcomeBanner />
-                <div className="mt-6">
-                    <DashboardError error={error} onRetry={refresh} />
-                </div>
-            </div>
-        );
+  const handleOnboardingComplete = async () => {
+    setShowOnboarding(false);
+    try {
+      await axios.patch('/api/user', { isOnboarded: true });
+    } catch (err) {
+      console.error('Error updating onboarding status:', err);
     }
+  };
 
-    return (
-        <div>
-            <OnboardingTour
-                isOpen={showOnboarding}
-                onComplete={handleOnboardingComplete}
-            />
+  if (loading && !data) {
+    return <DashboardSkeleton />;
+  }
 
-            <WelcomeBanner />
+  if (error && !data) {
+    return <DashboardError error={error} onRetry={refresh} />;
+  }
 
-            <div className="mt-6 mb-8">
-                <AILearningInsights />
-            </div>
+  return (
+    <div>
+      <OnboardingTour
+        isOpen={showOnboarding}
+        onComplete={handleOnboardingComplete}
+      />
 
-            <StudyTimer />
+      <WelcomeBanner />
 
-            <LearningStreak />
+      {/* Modern 2-Column Responsive Dashboard */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        {/* LEFT / PRIMARY STREAM (8 Cols) */}
+        <div className="lg:col-span-8 space-y-8">
+          
+          {/* Continue Learning Section */}
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-lg font-bold tracking-tight text-foreground">
+                  Continue Learning
+                </h2>
+                <p className="text-xs text-muted-foreground">Pick up where you left off</p>
+              </div>
 
-            <div className="flex justify-end mb-6">
+              <div className="flex items-center gap-2">
                 <Button
-                    variant="outline"
-                    onClick={refresh}
-                    disabled={loading}
-                    className="flex items-center gap-2"
+                  variant="ghost"
+                  size="sm"
+                  onClick={refresh}
+                  disabled={loading}
+                  className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground gap-1.5"
+                  title="Refresh dashboard data"
                 >
-                    <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-                    {loading ? 'Refreshing...' : 'Refresh All'}
+                  <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+                  <span>Refresh</span>
                 </Button>
+              </div>
             </div>
 
-            <ProgressDashboard
-                progress={progress}
-                recentActivity={recentActivity}
-                loading={loading && !data}
-            />
+            {loading && !data ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[0, 1].map((i) => (
+                  <Skeleton key={i} className="h-64 rounded-xl" />
+                ))}
+              </div>
+            ) : enrolledCourses.length === 0 ? (
+              <Card className="border-dashed border-border/80 bg-muted/10">
+                <CardContent className="flex flex-col items-center justify-center py-8 text-center">
+                  <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center mb-2.5 text-muted-foreground">
+                    <BookOpen className="h-5 w-5" />
+                  </div>
+                  <h3 className="font-semibold text-sm text-foreground">No enrolled courses yet</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5 mb-3.5 max-w-xs">
+                    Explore our AI-generated curriculum catalog to begin your journey.
+                  </p>
+                  <Link href="/workspace/explore">
+                    <Button size="sm" variant="outline" className="text-xs gap-1.5">
+                      <Compass className="h-3.5 w-3.5" />
+                      Browse Courses
+                    </Button>
+                  </Link>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {enrolledCourses.map((course, index) => (
+                  <EnrollCourseCard
+                    course={course?.courses}
+                    enrollCourse={course?.enrollCourse}
+                    key={course?.enrollCourse?.id || index}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
 
-            <RecommendedCourses enrolledCourses={enrolledCourses} />
+          {/* AI Intelligence Insights */}
+          <AILearningInsights />
 
-            <WeakConceptsIndicator enrolledCourses={enrolledCourses} />
+          {/* Overall Learning Metrics */}
+          <ProgressDashboard
+            progress={progress}
+            recentActivity={recentActivity}
+            loading={loading && !data}
+          />
 
-            {/* <StudyGroups /> */}
+          {/* Recommended Next Courses */}
+          <RecommendedCourses enrolledCourses={enrolledCourses} />
 
-            <AchievementsSection achievements={achievements} loading={loading && !data} />
+          {/* Weak Concepts Reinforcement */}
+          <WeakConceptsIndicator enrolledCourses={enrolledCourses} />
 
-            <div className="mb-10">
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className='font-bold text-xl bg-gradient-to-r from-emerald-500 to-emerald-700 bg-clip-text text-transparent'>
-                        Continue Learning Your Courses
-                    </h2>
-                    <p className="text-sm text-muted-foreground">
-                        {enrolledCourses.length > 0 ?
-                            `${enrolledCourses.length} enrolled course${enrolledCourses.length !== 1 ? 's' : ''}` :
-                            'No enrolled courses'
-                        }
-                    </p>
-                </div>
+          {/* Achievements Showcase */}
+          <AchievementsSection achievements={achievements} loading={loading && !data} />
 
-                {loading && !data ? (
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                            <span>Loading enrolled courses...</span>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-5">
-                            {[0, 1, 2].map((item, index) => (
-                                <Skeleton key={index} className='w-full h-[280px] rounded-xl' />
-                            ))}
-                        </div>
-                    </div>
-                ) : enrolledCourses.length === 0 ? (
-                    <Card className="border-dashed">
-                        <CardContent className="flex flex-col items-center justify-center py-8 text-center">
-                            <BookOpen className="h-8 w-8 text-muted-foreground mb-3" />
-                            <h3 className="font-semibold mb-2">No enrolled courses</h3>
-                            <p className="text-sm text-muted-foreground mb-4">
-                                Explore our course catalog to start learning!
-                            </p>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => window.location.href = '/workspace/explore'}
-                            >
-                                Explore Courses
-                            </Button>
-                        </CardContent>
-                    </Card>
-                ) : (
-                    <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-5'>
-                        {enrolledCourses.map((course, index) => (
-                            <EnrollCourseCard
-                                course={course?.courses}
-                                enrollCourse={course?.enrollCourse}
-                                key={course?.enrollCourse?.id || index}
-                            />
-                        ))}
-                    </div>
-                )}
+          {/* Your Created Courses */}
+          <section className="pt-2">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-lg font-bold tracking-tight text-foreground">
+                  Your Created Courses
+                </h2>
+                <p className="text-xs text-muted-foreground">Courses authored and generated by you</p>
+              </div>
+              <AddNewCourseDialog>
+                <Button size="sm" variant="outline" className="h-8 text-xs gap-1">
+                  <Plus className="h-3.5 w-3.5" />
+                  New Course
+                </Button>
+              </AddNewCourseDialog>
             </div>
 
-            <div>
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className="font-bold text-xl">Your Created Courses</h2>
-                    <p className="text-sm text-muted-foreground">
-                        {userCourses.length > 0 ?
-                            `${userCourses.length} course${userCourses.length !== 1 ? 's' : ''} created` :
-                            'No courses created'
-                        }
-                    </p>
-                </div>
-
-                {loading && !data ? (
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                            <span>Loading your courses...</span>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-5">
-                            {[0, 1, 2, 3].map((item, index) => (
-                                <Skeleton key={index} className='w-full h-[280px] rounded-xl' />
-                            ))}
-                        </div>
-                    </div>
-                ) : userCourses.length === 0 ? (
-                    <Card className="border-dashed">
-                        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                            <Plus className="h-12 w-12 text-muted-foreground mb-4" />
-                            <h3 className="text-lg font-semibold mb-2">No courses created yet</h3>
-                            <p className="text-muted-foreground mb-6">
-                                Start creating your first course to share your knowledge with others!
-                            </p>
-                            <AddNewCourseDialog>
-                                <Button className="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700">
-                                    <Plus className="h-4 w-4 mr-2" />
-                                    Create Your First Course
-                                </Button>
-                            </AddNewCourseDialog>
-                        </CardContent>
-                    </Card>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-5">
-                        {userCourses.map((course, index) => (
-                            <CourseCard course={course} key={course.cid || index} />
-                        ))}
-                    </div>
-                )}
-            </div>
+            {userCourses.length === 0 ? (
+              <Card className="border-dashed border-border/80 bg-muted/10">
+                <CardContent className="flex flex-col items-center justify-center py-8 text-center">
+                  <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center mb-2.5 text-muted-foreground">
+                    <Plus className="h-5 w-5" />
+                  </div>
+                  <h3 className="font-semibold text-sm text-foreground">No custom courses authored</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5 mb-3.5 max-w-xs">
+                    Generate custom curriculum tailored to your specific goals.
+                  </p>
+                  <AddNewCourseDialog>
+                    <Button size="sm" className="text-xs gap-1.5">
+                      <Plus className="h-3.5 w-3.5" />
+                      Create Course
+                    </Button>
+                  </AddNewCourseDialog>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {userCourses.map((course, index) => (
+                  <CourseCard course={course} key={course.cid || index} />
+                ))}
+              </div>
+            )}
+          </section>
         </div>
-    );
+
+        {/* RIGHT / UTILITY RAIL (4 Cols) */}
+        <div className="lg:col-span-4 space-y-6">
+          
+          {/* Pomodoro Focus Timer */}
+          <StudyTimer />
+
+          {/* Learning Streak Tracker */}
+          <LearningStreak />
+
+          {/* Quick AI Accelerator Actions */}
+          <Card className="border border-border/80 bg-card shadow-xs">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <BrainCircuit className="h-3.5 w-3.5 text-primary" />
+                AI Accelerators
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 p-5 pt-0">
+              <Link href="/workspace/doubt-clarification" className="block">
+                <div className="flex items-center justify-between p-2.5 rounded-lg border border-border/60 hover:border-primary/40 hover:bg-accent/40 transition-all text-xs group cursor-pointer">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-md bg-primary/10 text-primary flex items-center justify-center">
+                      <HelpCircle className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">Doubt Clarification</p>
+                      <p className="text-[10px] text-muted-foreground">Instant conceptual answers</p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
+                </div>
+              </Link>
+
+              <Link href="/workspace/ai-quiz" className="block">
+                <div className="flex items-center justify-between p-2.5 rounded-lg border border-border/60 hover:border-primary/40 hover:bg-accent/40 transition-all text-xs group cursor-pointer">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                      <BrainCircuit className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">AI Quiz Generator</p>
+                      <p className="text-[10px] text-muted-foreground">Test knowledge retention</p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
+                </div>
+              </Link>
+
+              <Link href="/workspace/project-guidance" className="block">
+                <div className="flex items-center justify-between p-2.5 rounded-lg border border-border/60 hover:border-primary/40 hover:bg-accent/40 transition-all text-xs group cursor-pointer">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                      <Lightbulb className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">Project Guidance</p>
+                      <p className="text-[10px] text-muted-foreground">Real-world build roadmaps</p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
+                </div>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default Workspace;

@@ -1,172 +1,171 @@
 "use client";
+
 import React from 'react';
-import { Check, Star, ArrowRight, Book, Award } from 'lucide-react';
+import { Check, Star, ArrowRight, BookOpen, Award, Sparkles, Shield, Zap } from 'lucide-react';
+import Link from 'next/link';
+import MarketingNav from '../../_components/MarketingNav';
+import MarketingFooter from '../../_components/MarketingFooter';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
-// Reusable Header component for consistency
-const Header = () => (
-  <header className="bg-white/95 backdrop-blur-lg border-b border-green-500/20 sticky top-0 z-40">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="flex justify-between items-center py-4">
-        <a href="/" className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg flex items-center justify-center">
-            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v11.494m-5.22-6.22l-1.58 1.58a6 6 0 108.486 8.486L12 18.75l-1.78-1.78a6 6 0 00-8.486-8.486l1.58-1.58A6 6 0 0112 6.253z" /></svg>
-          </div>
-          <span className="text-2xl font-bold bg-gradient-to-r from-green-600 to-teal-600 bg-clip-text text-transparent">
-            KnowGrow
-          </span>
-        </a>
-        <a href="/hub/product" className="px-6 py-2 rounded-full font-semibold text-md bg-gradient-to-r from-green-500 to-teal-500 text-white hover:scale-105 transition-transform">
-          Start Free Trial
-        </a>
-      </div>
-    </div>
-  </header>
-);
-
-// Reusable Footer component
-const Footer = () => (
-    <footer className="py-12 border-t border-green-500/20 bg-white/30 mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-gray-500">
-            <p>&copy; {new Date().getFullYear()} KnowGrow. All rights reserved. Growing knowledge through artificial intelligence.</p>
-        </div>
-    </footer>
-);
-
-
-// Main component for the Pricing page.
 export default function PricingPage() {
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-green-50 to-gray-50 text-gray-800">
-      <Header />
-      <main>
-        {/* Hero Section */}
-        <section className="py-24 text-center">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-green-600 via-teal-500 to-green-600 bg-clip-text text-transparent">
-              Simple, Transparent Pricing
-            </h1>
-            <p className="text-lg md:text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-              Choose the plan that's right for your learning journey. Unlock your potential with full access to our platform.
-            </p>
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <MarketingNav />
+
+      <main className="flex-1 pt-24 pb-20">
+        {/* Header Hero */}
+        <section className="text-center py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-3">
+          <Badge variant="subtle" className="text-primary font-semibold text-xs">
+            KnowGrow plans
+          </Badge>
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
+            Choose your learning plan
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            Choose the pace that matches your learning goals. All tiers include full access to personalized curriculum generation and AI tutoring.
+          </p>
+        </section>
+
+        {/* Pricing Matrix */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+
+            {/* Pay Per Course */}
+            <div className="rounded-2xl border border-border/70 bg-card p-6 sm:p-8 flex flex-col justify-between shadow-sm hover:border-border transition-all">
+              <div className="space-y-5">
+                <div>
+                  <h3 className="text-xl font-bold text-foreground">Single Course Track</h3>
+                  <p className="text-xs text-muted-foreground mt-1">Focus on mastering one specific framework or domain.</p>
+                </div>
+
+                <div className="flex items-baseline gap-1 pt-2">
+                  <span className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">$49</span>
+                  <span className="text-xs text-muted-foreground">/ one-time payment</span>
+                </div>
+
+                <div className="border-t border-border/60 pt-5 space-y-3">
+                  <span className="text-[11px] font-semibold text-foreground uppercase tracking-wider block">
+                    What's included:
+                  </span>
+                  <ul className="space-y-3 text-sm text-muted-foreground">
+                    <li className="flex items-center gap-2.5">
+                      <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                      <span>Full lifetime access to 1 personalized course</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                      <span>Interactive code checkpoints & solution tests</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                      <span>Curated video demonstrations and readings</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                      <span>Verified Certificate of Completion</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="pt-8">
+                <Link href="/workspace">
+                  <Button variant="outline" className="w-full text-sm h-11">
+                    Explore Single Course
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* KnowGrow Pro - Featured */}
+            <div className="rounded-2xl border-2 border-primary/60 bg-card p-6 sm:p-8 flex flex-col justify-between shadow-lg relative">
+              <div className="absolute -top-3 right-6">
+                <Badge className="bg-primary text-primary-foreground font-semibold text-[11px] px-3 shadow-sm">
+                  Most Popular
+                </Badge>
+              </div>
+
+              <div className="space-y-5">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-xl font-bold text-foreground">KnowGrow Pro</h3>
+                    <Sparkles className="h-4 w-4 text-primary" />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">Unlimited course generation, tutoring, and project mentorship.</p>
+                </div>
+
+                <div className="flex items-baseline gap-1 pt-2">
+                  <span className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">$29</span>
+                  <span className="text-xs text-muted-foreground">/ month, billed annually</span>
+                </div>
+
+                <div className="border-t border-border/60 pt-5 space-y-3">
+                  <span className="text-[11px] font-semibold text-foreground uppercase tracking-wider block">
+                    Everything in Single Track, plus:
+                  </span>
+                  <ul className="space-y-3 text-sm text-foreground/90 font-medium">
+                    <li className="flex items-center gap-2.5">
+                      <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                      <span>Unlimited AI Course Generations across any topic</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                      <span>24/7 Contextual AI Doubt Clarification tutor</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                      <span>Project Guidance AI Architecture blueprints</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                      <span>Adaptive Spaced Repetition & Weak Concept drills</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                      <span>Priority LLM inference queue & early feature access</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="pt-8">
+                <Link href="/workspace">
+                  <Button className="w-full text-sm h-11 gap-1.5 shadow-sm">
+                    Start 14-Day Free Trial <ArrowRight className="h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+                <p className="text-[11px] text-muted-foreground text-center mt-2.5">
+                  No credit card required to begin · Cancel anytime
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Pricing Cards Section */}
-        <section className="pb-20">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid lg:grid-cols-2 gap-8 items-center">
-                    {/* Pay per Course Card */}
-                    <div className="bg-white/80 backdrop-blur-lg rounded-2xl border border-gray-200 p-8 h-full flex flex-col">
-                        <div className="flex-grow">
-                            <h3 className="text-2xl font-bold text-gray-900">Pay Per Course</h3>
-                            <p className="text-gray-600 mt-2">Perfect for focusing on a single skill or technology.</p>
-                            <p className="text-4xl font-bold text-gray-900 mt-6">From $49.99</p>
-                            <p className="text-gray-500">per course</p>
-                            <ul className="space-y-4 mt-8 text-gray-700">
-                                <li className="flex items-start"><Check className="w-5 h-5 text-green-500 mr-3 mt-1 flex-shrink-0" /><span>Lifetime access to course materials.</span></li>
-                                <li className="flex items-start"><Check className="w-5 h-5 text-green-500 mr-3 mt-1 flex-shrink-0" /><span>Certificate of completion.</span></li>
-                                <li className="flex items-start"><Check className="w-5 h-5 text-green-500 mr-3 mt-1 flex-shrink-0" /><span>Access to course-specific community channels.</span></li>
-                            </ul>
-                        </div>
-                        <a href="/hub/product" className="mt-8 block w-full text-center px-6 py-3 rounded-full font-semibold text-md border-2 border-green-500 text-green-600 hover:bg-green-500 hover:text-white transition-colors">
-                            Browse Courses
-                        </a>
-                    </div>
-
-                    {/* Membership Plan Card (Highlighted) */}
-                    <div className="bg-white rounded-2xl border-4 border-green-500 p-8 shadow-2xl relative transform lg:scale-105">
-                        <div className="absolute top-0 -translate-y-1/2 left-1/2 -translate-x-1/2">
-                            <div className="bg-green-500 text-white px-4 py-1 rounded-full text-sm font-semibold flex items-center gap-2">
-                                <Star size={16} /> Best Value
-                            </div>
-                        </div>
-                        <div className="flex-grow">
-                            <h3 className="text-2xl font-bold text-gray-900">KnowGrow Pro</h3>
-                            <p className="text-green-600 font-semibold mt-2">The ultimate plan for continuous learning and growth.</p>
-                            <p className="text-4xl font-bold text-gray-900 mt-6">$29.99<span className="text-xl font-normal text-gray-500">/month</span></p>
-                            <p className="text-gray-500">Billed annually, or $39 billed monthly</p>
-                             <ul className="space-y-4 mt-8 text-gray-700">
-                                <li className="flex items-start font-semibold"><Check className="w-5 h-5 text-green-500 mr-3 mt-1 flex-shrink-0" /><span>Access ALL courses, tools, and source code.</span></li>
-                                <li className="flex items-start"><Check className="w-5 h-5 text-green-500 mr-3 mt-1 flex-shrink-0" /><span>Full access to our global developer community.</span></li>
-                                <li className="flex items-start"><Check className="w-5 h-5 text-green-500 mr-3 mt-1 flex-shrink-0" /><span>Exclusive career support and job board access.</span></li>
-                                <li className="flex items-start"><Check className="w-5 h-5 text-green-500 mr-3 mt-1 flex-shrink-0" /><span>Downloadable resources and project files.</span></li>
-                            </ul>
-                        </div>
-                        <a href="/hub/contact" className="mt-8 block w-full text-center px-6 py-3 rounded-full font-semibold text-md bg-gradient-to-r from-green-500 to-teal-500 text-white hover:scale-105 transition-transform shadow-lg">
-                            Start Pro Membership
-                        </a>
-                    </div>
-                </div>
+        {/* Feature Guarantees */}
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+            <div className="space-y-1.5 p-4 rounded-lg border border-border/60 bg-muted/20">
+              <Shield className="h-5 w-5 text-primary mx-auto mb-1" />
+              <h4 className="text-xs font-semibold text-foreground">Verified Pedagogy</h4>
+              <p className="text-[11px] text-muted-foreground">Every chapter is structured around Bloom's revised learning taxonomy.</p>
             </div>
-        </section>
-
-        {/* Student Discount Section */}
-        <section className="py-20">
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="bg-gradient-to-r from-green-600 to-teal-600 rounded-2xl p-12 text-white text-center shadow-xl">
-                    <div className="w-16 h-16 mx-auto bg-white/20 rounded-full flex items-center justify-center mb-6">
-                        <Award size={32} />
-                    </div>
-                    <h2 className="text-3xl md:text-4xl font-bold">Are you a Student?</h2>
-                    <p className="text-5xl md:text-7xl font-bold my-4">Get 80% OFF</p>
-                    <p className="text-lg max-w-2xl mx-auto mb-8">
-                        We believe in empowering the next generation of builders and creators. Verify your student status to get an 80% discount on all our courses and membership plans.
-                    </p>
-                    <a href="/hub/student-verification" className="inline-block px-8 py-3 rounded-full font-semibold bg-white text-green-600 hover:bg-gray-100 transition-colors shadow-md">
-                        Verify and Claim Discount
-                    </a>
-                </div>
+            <div className="space-y-1.5 p-4 rounded-lg border border-border/60 bg-muted/20">
+              <Zap className="h-5 w-5 text-primary mx-auto mb-1" />
+              <h4 className="text-xs font-semibold text-foreground">Dynamic Calibration</h4>
+              <p className="text-[11px] text-muted-foreground">Assessments calibrate difficulty according to your retention pace.</p>
             </div>
-        </section>
-
-        {/* FAQ Section */}
-        <section className="py-20">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-gray-900">Frequently Asked Questions</h2>
-            </div>
-            <div className="space-y-4">
-              <details className="p-4 bg-white rounded-lg shadow-sm cursor-pointer group">
-                  <summary className="flex justify-between items-center font-semibold text-gray-800">
-                    Can I switch plans later?
-                    <ChevronRight className="w-5 h-5 text-green-600 transform group-open:rotate-90 transition-transform" />
-                  </summary>
-                  <p className="mt-2 text-gray-600 leading-relaxed">
-                    Yes, you can upgrade from a per-course purchase to a Pro membership at any time. We'll even credit the cost of your recent course purchases towards your first year of membership.
-                  </p>
-              </details>
-              <details className="p-4 bg-white rounded-lg shadow-sm cursor-pointer group">
-                  <summary className="flex justify-between items-center font-semibold text-gray-800">
-                    What happens if I cancel my Pro membership?
-                    <ChevronRight className="w-5 h-5 text-green-600 transform group-open:rotate-90 transition-transform" />
-                  </summary>
-                  <p className="mt-2 text-gray-600 leading-relaxed">
-                    If you cancel your Pro membership, you will retain access to all features until the end of your billing period. After that, you will lose access to Pro courses and tools but will still have an account on our platform.
-                  </p>
-              </details>
-               <details className="p-4 bg-white rounded-lg shadow-sm cursor-pointer group">
-                  <summary className="flex justify-between items-center font-semibold text-gray-800">
-                    Is there a free trial for the Pro membership?
-                    <ChevronRight className="w-5 h-5 text-green-600 transform group-open:rotate-90 transition-transform" />
-                  </summary>
-                  <p className="mt-2 text-gray-600 leading-relaxed">
-                    Absolutely! All new users can enjoy a 7-day free trial of KnowGrow Pro to explore all our courses and features. No credit card is required to start the trial.
-                  </p>
-              </details>
+            <div className="space-y-1.5 p-4 rounded-lg border border-border/60 bg-muted/20">
+              <Award className="h-5 w-5 text-primary mx-auto mb-1" />
+              <h4 className="text-xs font-semibold text-foreground">Verified Proof of Work</h4>
+              <p className="text-[11px] text-muted-foreground">Earn completion credentials backed by concrete code challenge benchmarks.</p>
             </div>
           </div>
         </section>
-
       </main>
-      <Footer />
+
+      <MarketingFooter />
     </div>
   );
 }
-
-// A simple ChevronRight icon component to avoid dependency errors if lucide-react is not fully configured
-const ChevronRight = (props) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-        <path d="m9 18 6-6-6-6"/>
-    </svg>
-);

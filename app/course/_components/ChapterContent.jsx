@@ -1,8 +1,23 @@
+"use client";
+
 import React, { useContext, useMemo, useState, useRef, useEffect, useCallback } from "react";
 import { SelectedChapterIndexContext } from "../../../context/SelectedChapterIndexContext";
 import YouTube from "react-youtube";
 import { Button } from "../../../@/components/ui/button";
-import { CheckCircle, Loader2Icon, X, ArrowRight, ExternalLink, Play } from "lucide-react";
+import { Badge } from "../../../@/components/ui/badge";
+import {
+    CheckCircle2,
+    Loader2,
+    X,
+    ArrowRight,
+    ArrowLeft,
+    ExternalLink,
+    Play,
+    Clock,
+    Video as VideoIcon,
+    BookOpen,
+    Sparkles
+} from "lucide-react";
 import axios from "axios";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -15,27 +30,64 @@ const CHAPTER_TIMEOUT_MS = 30 * 60 * 1000;
 const MIN_TIME_FOR_ABANDON_MS = 10 * 1000;
 
 function normalizeChapterTitle(chapter, fallbackIndex) {
-    const rawTitle = chapter?.chapterName || 
-                     chapter?.courseData?.chapterName || 
-                     chapter?.rawChapterName || 
+    const rawTitle = chapter?.chapterName ||
+                     chapter?.courseData?.chapterName ||
+                     chapter?.rawChapterName ||
                      '';
-    
+
     const cleaned = rawTitle
         .replace(/^chapter\s*\d+\s*[:\-–]\s*/i, '')
         .replace(/^\d+\.\s*/, '')
         .trim();
-    
+
     return cleaned || `Chapter ${fallbackIndex + 1}`;
 }
 
-function ChapterContent({ courseInfo, refreshData }) {
+function LessonPlayer({ videos }) {
+    const [active, setActive] = useState(0);
+    const video = videos[active] ?? videos[0];
+    return (
+        <section aria-label="Lesson videos" className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+            <YouTube
+                key={video.videoId}
+                videoId={video.videoId}
+                title={video.title || "Lesson video"}
+                className="aspect-video bg-black"
+                opts={{ height: "100%", width: "100%" }}
+            />
+            <div className="flex items-center justify-between gap-3 p-4">
+                <div>
+                    <h2 className="font-semibold">{video.title || "Lesson video"}</h2>
+                    <p className="text-sm text-muted-foreground">{video.channelTitle}</p>
+                </div>
+                <Button asChild variant="outline" size="icon">
+                    <a href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.videoId)}`}
+                       target="_blank" rel="noopener noreferrer" aria-label="Open on YouTube"><ExternalLink /></a>
+                </Button>
+            </div>
+            {videos.length > 1 && (
+                <div className="flex flex-wrap gap-2 px-4 pb-4">
+                    {videos.map((item, i) => (
+                        <Button key={item.videoId} size="sm" title={item.title}
+                            variant={i === active ? "secondary" : "ghost"}
+                            aria-pressed={i === active} onClick={() => setActive(i)}>
+                            <Play /> Video {i + 1}
+                        </Button>
+                    ))}
+                </div>
+            )}
+        </section>
+    );
+}
+
+function ChapterContent({ courseInfo, onProgress }) {
     const { courseId } = useParams();
     const router = useRouter();
     const enrollCourse = courseInfo?.enrollCourse;
     const courseContent = courseInfo?.courses?.courseContent;
     const { selectedChapterIndex, setSelectedChapterIndex } = useContext(SelectedChapterIndexContext);
     const [simplifiedMode, setSimplifiedMode] = useState(false);
-    
+
     const {
         isChecking: isCheckingGate,
         gateResult,
@@ -46,7 +98,7 @@ function ChapterContent({ courseInfo, refreshData }) {
         handleSimplify,
         closeGate,
     } = useRecommendationGate();
-    
+
     const currentChapter = useMemo(() => {
         if (!courseContent || !Array.isArray(courseContent)) return null;
         return courseContent[selectedChapterIndex] || null;
@@ -58,7 +110,7 @@ function ChapterContent({ courseInfo, refreshData }) {
 
     const videoData = useMemo(() => {
         const videos = currentChapter?.youtubeVideo || [];
-        return videos.slice(0, 2);
+        return Array.isArray(videos) ? videos.filter(video => video?.videoId) : [];
     }, [currentChapter]);
 
     const topics = useMemo(() => {
@@ -70,6 +122,7 @@ function ChapterContent({ courseInfo, refreshData }) {
     }, [currentChapter, selectedChapterIndex]);
 
     let completedChapter = enrollCourse?.completedChapters ?? [];
+    const isCompleted = completedChapter.includes(selectedChapterIndex);
     const [loading, setLoading] = useState(false);
     const [showConfidence, setShowConfidence] = useState(false);
     const chapterStartTime = useRef(Date.now());
@@ -81,7 +134,7 @@ function ChapterContent({ courseInfo, refreshData }) {
         const timeSpent = Date.now() - chapterStartTime.current;
         if (timeSpent < MIN_TIME_FOR_ABANDON_MS) return;
         if (hasCompletedRef.current) return;
-        
+
         try {
             await axios.post('/api/outcomes', {
                 sourceType: 'LMS_CHAPTER',
@@ -119,11 +172,11 @@ function ChapterContent({ courseInfo, refreshData }) {
         if (previousChapterRef.current !== selectedChapterIndex) {
             const prevChapterId = `chapter-${previousChapterRef.current}`;
             const wasCompleted = completedChapter?.includes(previousChapterRef.current);
-            
+
             if (!wasCompleted && !hasCompletedRef.current) {
                 sendAbandonedOutcome(prevChapterId);
             }
-            
+
             previousChapterRef.current = selectedChapterIndex;
             hasCompletedRef.current = completedChapter?.includes(selectedChapterIndex);
         }
@@ -146,28 +199,6 @@ function ChapterContent({ courseInfo, refreshData }) {
             window.removeEventListener('beforeunload', handleBeforeUnload);
         };
     }, [chapterId]);
-
-    const markChapterCompleted = async () => {
-        setLoading(true);
-        hasCompletedRef.current = true;
-        if (timeoutRef.current) {
-            clearTimeout(timeoutRef.current);
-        }
-        completedChapter.push(selectedChapterIndex);
-        const result = await axios.put('/api/enroll-course', {
-            courseId: courseId,
-            completedChapter: completedChapter,
-            chapterName: chapterName
-        });
-
-        console.log(result);
-        refreshData();
-
-        onChapterComplete();
-        toast.success('Chapter Marked Completed!');
-        setLoading(false);
-        setShowConfidence(true);
-    };
 
     const handleConfidenceSubmit = async (payload) => {
         try {
@@ -201,19 +232,29 @@ function ChapterContent({ courseInfo, refreshData }) {
         });
     }, [selectedChapterIndex, courseContent, chapterId, checkGate, navigateToNextChapter, router]);
 
-    const markInCompletedChapter = async () => {
+    const saveProgress = async () => {
+        const next = isCompleted
+            ? completedChapter.filter(i => i !== selectedChapterIndex)
+            : [...completedChapter, selectedChapterIndex];
         setLoading(true);
-        const completeChap = completedChapter.filter(item => item != selectedChapterIndex);
-        const result = await axios.put('/api/enroll-course', {
-            courseId: courseId,
-            completedChapter: completeChap
-        });
-
-        console.log(result);
-        refreshData();
+        try {
+            await axios.put("/api/enroll-course", {
+                courseId, completedChapter: next, chapterName: isCompleted ? undefined : chapterName
+            });
+        } catch {
+            toast.error("Could not save your progress. Please try again.");
+            return;
+        } finally {
+            setLoading(false);
+        }
+        hasCompletedRef.current = !isCompleted;
+        if (!isCompleted) {
+            clearTimeout(timeoutRef.current);
+            setShowConfidence(true);
+        }
+        onProgress(next);
         onChapterComplete();
-        toast.success('Chapter Marked InCompleted!');
-        setLoading(false);
+        toast.success(isCompleted ? "Chapter marked incomplete" : "Chapter completed");
     };
 
     const readingTime = useMemo(() => {
@@ -224,131 +265,164 @@ function ChapterContent({ courseInfo, refreshData }) {
 
     if (!currentChapter) {
         return (
-            <div className="p-10 min-h-full flex items-center justify-center">
-                <p className="text-muted-foreground">Select a chapter to view content</p>
+            <div className="p-12 min-h-[60vh] flex flex-col items-center justify-center text-center">
+                <BookOpen className="h-10 w-10 text-muted-foreground/40 mb-3" />
+                <h3 className="text-base font-semibold text-foreground">Lessons unavailable</h3>
+                <p className="text-xs text-muted-foreground mt-1">This course has no published chapters yet.</p>
             </div>
         );
     }
 
     return (
-        <div className='p-10 min-h-full'>
-            <div className='flex justify-between items-center'>
-                <h2 className='font-bold text-2xl'>
-                    {selectedChapterIndex + 1}. {chapterName}
-                </h2>
-                {!completedChapter?.includes(selectedChapterIndex) ? (
-                    <Button onClick={() => markChapterCompleted()} disabled={loading}>
-                        {loading ? <Loader2Icon className='animate-spin' /> : <CheckCircle />}
-                        Mark as Completed
-                    </Button>
-                ) : (
-                    <Button variant={'outline'} onClick={markInCompletedChapter} disabled={loading}>
-                        {loading ? <Loader2Icon className='animate-spin' /> : <X />} Mark Incomplete
-                    </Button>
-                )}
-            </div>
-
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-2 mb-6">
-                <span>~{readingTime} min read</span>
-                {videoData.length > 0 && (
-                    <span className="ml-2">{videoData.length} video{videoData.length !== 1 ? 's' : ''} available</span>
-                )}
-            </div>
-
-            {videoData.length > 0 && (
-                <>
-                    <h2 className='my-2 font-bold text-lg'>Related Videos</h2>
-                    <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
-                        {videoData.map((video, index) => (
-                            <div key={`${chapterId}-video-${video?.videoId || index}`} className="video-container">
-                                {video?.videoId ? (
-                                    <div className="video-responsive">
-                                        <YouTube
-                                            videoId={video.videoId}
-                                            opts={{
-                                                height: '100%',
-                                                width: '100%',
-                                                playerVars: {
-                                                    autoplay: 0,
-                                                },
-                                            }}
-                                            className="absolute top-0 left-0 w-full h-full"
-                                        />
-                                    </div>
-                                ) : video?.thumbnail ? (
-                                    <div className="relative aspect-video bg-muted rounded-lg overflow-hidden">
-                                        <img 
-                                            src={video.thumbnail} 
-                                            alt={video.title || 'Video thumbnail'}
-                                            className="w-full h-full object-cover"
-                                        />
-                                        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                                            <Play className="w-12 h-12 text-white" />
-                                        </div>
-                                    </div>
-                                ) : null}
-                                {video?.title && (
-                                    <div className="mt-2 flex items-start justify-between gap-2">
-                                        <p className="text-sm font-medium line-clamp-2">{video.title}</p>
-                                        {video?.videoUrl && (
-                                            <a 
-                                                href={video.videoUrl} 
-                                                target="_blank" 
-                                                rel="noopener noreferrer"
-                                                className="flex-shrink-0 text-muted-foreground hover:text-primary"
-                                            >
-                                                <ExternalLink className="w-4 h-4" />
-                                            </a>
-                                        )}
-                                    </div>
-                                )}
-                                {video?.channelTitle && (
-                                    <p className="text-xs text-muted-foreground mt-1">{video.channelTitle}</p>
-                                )}
-                            </div>
-                        ))}
+        <div className="max-w-4xl mx-auto [overflow-wrap:anywhere] px-4 sm:px-8 py-8 space-y-8">
+            {/* Chapter Header Banner */}
+            <div className="rounded-xl border border-border/70 bg-card p-6 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1.5 min-w-0">
+                        <div className="flex items-center gap-2">
+                            <Badge variant="subtle" className="text-primary font-semibold text-[11px]">
+                                Chapter {selectedChapterIndex + 1} of {courseContent?.length || 1}
+                            </Badge>
+                            {isCompleted && (
+                                <Badge variant="outline" className="text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10 text-[11px] gap-1">
+                                    <CheckCircle2 className="h-3 w-3" /> Completed
+                                </Badge>
+                            )}
+                        </div>
+                        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+                            {chapterName}
+                        </h1>
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground pt-1">
+                            <span className="flex items-center gap-1">
+                                <Clock className="h-3.5 w-3.5 text-primary" />
+                                ~{readingTime} min read
+                            </span>
+                            {videoData.length > 0 && (
+                                <span className="flex items-center gap-1">
+                                    <VideoIcon className="h-3.5 w-3.5 text-primary" />
+                                    {videoData.length} video{videoData.length !== 1 ? 's' : ''}
+                                </span>
+                            )}
+                        </div>
                     </div>
-                </>
-            )}
 
-            <div className='mt-7'>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                        {!isCompleted ? (
+                            <Button
+                                onClick={saveProgress}
+                                disabled={loading}
+                                className="gap-2 shadow-sm"
+                            >
+                                {loading ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                    <CheckCircle2 className="h-4 w-4" />
+                                )}
+                                Mark Completed
+                            </Button>
+                        ) : (
+                            <Button
+                                variant="outline"
+                                onClick={saveProgress}
+                                disabled={loading}
+                                className="gap-2"
+                            >
+                                {loading ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                    <X className="h-4 w-4" />
+                                )}
+                                Mark Incomplete
+                            </Button>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            {videoData.length > 0 && <LessonPlayer key={chapterId} videos={videoData} />}
+
+            {/* Structured Concept Topics */}
+            <div className="space-y-6">
                 {topics.length > 0 ? (
                     topics.map((topic, index) => (
-                        <div key={`${chapterId}-topic-${index}`} className='mt-10 p-5 bg-secondary rounded-2xl'>
-                            <h2 className='font-bold text-2xl text-primary'>
-                                {index + 1}. {topic?.topic}
-                            </h2>
-                            <div id={`chapter-content-${chapterId}-${index}`}
-                                className='prose prose-emerald dark:prose-invert max-w-none'
+                        <div
+                            data-topic={index} key={`${chapterId}-topic-${index}`}
+                            className="rounded-xl border border-border/70 bg-card p-6 sm:p-8 shadow-sm space-y-4"
+                        >
+                            <div className="flex items-center gap-3 border-b border-border/60 pb-3">
+                                <div className="h-7 w-7 rounded-md bg-primary/10 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0">
+                                    {index + 1}
+                                </div>
+                                <h3 className="font-bold text-lg sm:text-xl text-foreground tracking-tight">
+                                    {topic?.topic}
+                                </h3>
+                            </div>
+
+                            <div
+                                id={`chapter-content-${chapterId}-${index}`}
+                                className="prose prose-emerald dark:prose-invert max-w-none text-sm sm:text-base leading-8 text-foreground/90 font-normal"
                                 dangerouslySetInnerHTML={{ __html: topic?.content }}
-                                style={{ lineHeight: '2.1' }}
                             />
+
                             <CodeEnhancer containerId={`chapter-content-${chapterId}-${index}`} />
                         </div>
                     ))
                 ) : (
-                    <div className="mt-10 p-5 bg-secondary rounded-2xl text-center">
-                        <p className="text-muted-foreground">Content is being generated. Please refresh in a moment.</p>
+                    <div className="rounded-xl border border-dashed border-border p-10 text-center bg-card/40">
+                        <Sparkles className="h-8 w-8 text-primary mx-auto mb-2 opacity-50" />
+                        <p className="text-sm font-medium text-foreground">Content is being formatted</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">Please check back in a few seconds or trigger regeneration.</p>
                     </div>
                 )}
             </div>
 
-            <div className="flex justify-end mt-10">
+            {/* Bottom Chapter Navigation Bar */}
+            <div className="flex items-center justify-between pt-6 border-t border-border/70">
+                {selectedChapterIndex > 0 ? (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                            setSelectedChapterIndex(selectedChapterIndex - 1);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="gap-2"
+                    >
+                        <ArrowLeft className="h-4 w-4" />
+                        Previous
+                    </Button>
+                ) : (
+                    <div />
+                )}
+
                 {courseContent && selectedChapterIndex < courseContent.length - 1 && (
                     <Button
                         onClick={handleNextChapterClick}
                         disabled={isCheckingGate}
-                        className="gap-2"
+                        className="gap-2 shadow-sm"
                     >
                         {isCheckingGate ? (
-                            <Loader2Icon className="h-4 w-4 animate-spin" />
+                            <>
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                Checking...
+                            </>
                         ) : (
-                            <>Next Chapter <ArrowRight className="h-4 w-4" /></>
+                            <>
+                                Next chapter <ArrowRight className="h-4 w-4" />
+                            </>
                         )}
                     </Button>
                 )}
             </div>
 
+            {selectedChapterIndex === courseContent.length - 1 && (
+                <div className="flex justify-end">
+                    <Button variant="outline" onClick={() => router.push("/workspace/my-learning")}>
+                        Back to my learning <ArrowRight />
+                    </Button>
+                </div>
+            )}
+            {/* Confidence & Gating Modals */}
             <ConfidenceCapture
                 open={showConfidence}
                 onOpenChange={setShowConfidence}

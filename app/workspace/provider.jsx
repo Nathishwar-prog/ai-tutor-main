@@ -10,12 +10,12 @@ function WorkspaceProvider({ children }) {
   return (
     <AIBrainStatusProvider>
       <DashboardProvider>
-        <div className='w-full min-h-screen flex flex-col'>
+        <div className="w-full min-h-screen flex flex-col bg-background text-foreground transition-colors">
           <WorkspaceNavbar />
           <AIBrainStatusBanner />
-          <div className='flex-1 p-6 md:p-10'>
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             {children}
-          </div>
+          </main>
         </div>
       </DashboardProvider>
     </AIBrainStatusProvider>
