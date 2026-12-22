@@ -1,5 +1,6 @@
 "use client";
 
+import ImportCourse from "./courses/ImportCourse";
 import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../@/components/ui/card";
 import { Users, BookOpen, FileQuestion, TrendingUp, GraduationCap, Activity } from "lucide-react";
@@ -74,7 +75,7 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-3xl font-bold mb-2">Dashboard Overview</h2>
+        <h2 className="text-3xl font-bold mb-2">Dashboard Overview</h2><ImportCourse/>
         <p className="text-muted-foreground">
           Welcome to the admin dashboard. Here's a quick overview of your platform.
         </p>

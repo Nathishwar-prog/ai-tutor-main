@@ -1,0 +1,15 @@
+.env
+.env.*
+.auth-mail/
+.git/
+.next/
+.next-dev/
+.next-local/
+.orchids/
+node_modules/
+coverage/
+*.tsbuildinfo
+*.pem
+*.log
+KnowGrow_Python_Course.json
+public/monaco/

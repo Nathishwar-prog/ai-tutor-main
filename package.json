@@ -5,6 +5,7 @@
   "scripts": {
     "predev": "node scripts/monaco.mjs",
     "prebuild": "node scripts/monaco.mjs",
+    "quiz:migrate": "node scripts/migrate-quiz.mjs",
     "course:html": "node scripts/seed-html.mjs",
     "dev": "node --max-old-space-size=8192 node_modules/next/dist/bin/next dev --webpack",
     "build": "node --max-old-space-size=8192 node_modules/next/dist/bin/next build --webpack",
@@ -50,6 +51,7 @@
     "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.9.4",
     "react-youtube": "^10.1.0",
     "refractor": "^5.0.0",

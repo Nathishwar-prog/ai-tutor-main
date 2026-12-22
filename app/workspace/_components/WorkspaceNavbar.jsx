@@ -144,7 +144,7 @@ export default function WorkspaceNavbar() {
 
   const aiToolItems = [
     { title: 'AI Quiz Generator', icon: BrainCircuit, path: '/workspace/ai-quiz', onboardingId: 'quiz-ai' },
-    { title: 'Doubt Clarification', icon: HelpCircle, path: '/workspace/doubt-clarification', onboardingId: 'doubt-ai' },
+    { title: 'AI Tutor', icon: HelpCircle, path: '/workspace/doubt-clarification', onboardingId: 'doubt-ai' },
     { title: 'Project Guidance', icon: Lightbulb, path: '/workspace/project-guidance' },
     { title: 'All AI Tools', icon: PencilRulerIcon, path: '/workspace/ai-tools' },
   ];

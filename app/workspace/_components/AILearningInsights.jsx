@@ -19,7 +19,6 @@ const AILearningInsights = ({ hasCourses = true }) => {
     recommendations,
     weakConcepts,
     loading,
-    error,
     adaptationMode,
     primaryAction,
   } = useAIInsights();
@@ -27,8 +26,6 @@ const AILearningInsights = ({ hasCourses = true }) => {
   if (loading) {
     return <Skeleton className="w-full h-44 rounded-xl" />;
   }
-
-  if (error && hasCourses) return null;
 
   return (
     <Card className="border border-border/80 bg-gradient-to-br from-card via-card to-primary/5 shadow-xs">

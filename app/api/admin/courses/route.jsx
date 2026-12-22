@@ -67,6 +67,8 @@ export async function PUT(req) {
       return NextResponse.json({ success: false, error: "Course ID is required" }, { status: 400 });
     }
 
+    const [existing]=await db.select({content:coursesTable.courseContent}).from(coursesTable).where(eq(coursesTable.cid,cid));
+    if(existing?.content?.[0]?.v3)return NextResponse.json({error:"Imported courses are read-only"},{status:409});
     const updateData = {};
     if (name) updateData.name = name;
     if (description) updateData.description = description;

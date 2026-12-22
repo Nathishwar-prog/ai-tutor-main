@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 3,
+  "course": {
+    "id": "html-field-guide",
+    "slug": "html-field-guide",
+    "title": "HTML field guide",
+    "category": "Web development",
+    "language": "English",
+    "startingLevel": "beginner",
+    "endingLevel": "beginner",
+    "description": "Build a short guide to a place you love. Start with a heading and add a paragraph that helps a visitor plan their trip.",
+    "estimatedDurationMinutes": 25,
+    "prerequisites": [
+      "A web browser"
+    ],
+    "learningOutcomes": [
+      "Choose a meaningful page heading.",
+      "Write a paragraph under the heading."
+    ],
+    "tools": [
+      {
+        "id": "browser",
+        "name": "Web browser",
+        "required": true,
+        "purpose": "Use the built-in editor. To practice offline, save your work as index.html and open it in your browser.",
+        "installation": {
+          "windows": [
+            "Open Edge from Start."
+          ],
+          "macos": [
+            "Launch Safari from the Dock."
+          ],
+          "linux": [
+            "Launch Firefox from Applications."
+          ]
+        }
+      }
+    ],
+    "settings": {
+      "enableCodeEditor": true,
+      "enableQuizzes": true,
+      "enableLivePreview": true,
+      "enableHints": true,
+      "enableProgressTracking": true,
+      "enableVisualizations": true,
+      "passingPercentage": 70
+    },
+    "levels": [
+      {
+        "id": "basics",
+        "title": "Foundations",
+        "order": 1,
+        "description": "HTML describes what each piece of text means.",
+        "chapters": [
+          {
+            "id": "structure",
+            "title": "Page structure",
+            "order": 1,
+            "description": "Give your guide a title and a short description.",
+            "lessons": [
+              {
+                "id": "lesson-h1",
+                "title": "Name your page",
+                "order": 1,
+                "difficulty": "beginner",
+                "estimatedDurationMinutes": 8,
+                "learningObjectives": [
+                  "Label the main topic."
+                ],
+                "definition": "A heading names the content that follows. An h1 is the highest heading level, like the title on a book cover.",
+                "explanation": [
+                  {
+                    "title": "Read the markup",
+                    "content": "Look for <h1> first. The angle brackets mark this as an instruction for the browser. The words after it are the text your visitor will read. The slash in </h1> closes the element so the next sentence can have a different purpose."
+                  }
+                ],
+                "whyItMatters": [
+                  "A screen reader can use headings to help visitors navigate."
+                ],
+                "syntax": {
+                  "language": "html",
+                  "template": "<h1>A day at the lake</h1>",
+                  "parts": [
+                    {
+                      "token": "h1",
+                      "name": "Tag name",
+                      "description": "Top-level heading"
+                    }
+                  ]
+                },
+                "examples": [
+                  {
+                    "id": "example-h1",
+                    "title": "A lakeside guide",
+                    "code": "<h1>A day at the lake</h1>",
+                    "language": "html",
+                    "expectedOutput": "A day at the lake",
+                    "outputType": "html_preview",
+                    "lineExplanation": [
+                      {
+                        "line": 1,
+                        "explanation": "Only “A day at the lake” appears on the page. The tags give it structure."
+                      }
+                    ],
+                    "tryItYourself": "Change the text between the tags and watch the preview."
+                  }
+                ],
+                "visualizations": [
+                  {
+                    "id": "diagram-h1",
+                    "type": "anatomy",
+                    "title": "Inside the element",
+                    "interactive": true,
+                    "nodes": [
+                      {
+                        "id": "start",
+                        "label": "<h1>",
+                        "description": "Opening tag"
+                      },
+                      {
+                        "id": "words",
+                        "label": "A day at the lake",
+                        "description": "Visible text"
+                      },
+                      {
+                        "id": "end",
+                        "label": "</h1>",
+                        "description": "Closing tag"
+                      }
+                    ],
+                    "edges": [
+                      {
+                        "from": "start",
+                        "to": "words"
+                      },
+                      {
+                        "from": "words",
+                        "to": "end"
+                      }
+                    ],
+                    "animationSteps": [
+                      {
+                        "order": 1,
+                        "highlight": "start",
+                        "explanation": "Start the element."
+                      },
+                      {
+                        "order": 2,
+                        "highlight": "words",
+                        "explanation": "Add the words."
+                      },
+                      {
+                        "order": 3,
+                        "highlight": "end",
+                        "explanation": "Close the element."
+                      }
+                    ]
+                  }
+                ],
+                "commonMistakes": [
+                  {
+                    "title": "Missing slash",
+                    "incorrectCode": "<h1>A day at the lake<h1>",
+                    "correctCode": "<h1>A day at the lake</h1>",
+                    "reason": "The browser sees two opening tags.",
+                    "solution": "Insert a slash before the final tag name."
+                  }
+                ],
+                "practicalTasks": [
+                  {
+                    "id": "task-h1",
+                    "type": "coding",
+                    "title": "Introduce the walk",
+                    "xp": 10,
+                    "objective": "Give your walk a title.",
+                    "instructions": [
+                      "Write a h1 element with your own text."
+                    ],
+                    "editor": {
+                      "provider": "monaco",
+                      "theme": "monokai",
+                      "language": "html",
+                      "starterCode": "",
+                      "fileName": "index.html",
+                      "livePreview": true,
+                      "allowReset": true
+                    },
+                    "validation": {
+                      "type": "html_structure",
+                      "rules": [
+                        {
+                          "path": "h1",
+                          "content": true,
+                          "count": 1,
+                          "label": "One h1 with text"
+                        }
+                      ]
+                    },
+                    "hints": [
+                      {
+                        "level": 1,
+                        "text": "Start with <h1>."
+                      }
+                    ],
+                    "solution": {
+                      "code": "<h1>River walk</h1>",
+                      "explanation": "Each element wraps its own text."
+                    },
+                    "completion": {
+                      "requireAllRules": true,
+                      "allowRetry": true,
+                      "saveAttempts": true
+                    }
+                  }
+                ],
+                "recap": [
+                  "Use h1 for the main heading."
+                ],
+                "nextLesson": {
+                  "id": "lesson-p",
+                  "title": "Write a paragraph",
+                  "introduction": "Add directions below your title."
+                }
+              },
+              {
+                "id": "lesson-p",
+                "title": "Write a paragraph",
+                "order": 2,
+                "difficulty": "beginner",
+                "estimatedDurationMinutes": 8,
+                "learningObjectives": [
+                  "Group related sentences."
+                ],
+                "definition": "A paragraph groups sentences around one idea. The p element tells the browser where that group starts and ends.",
+                "explanation": [
+                  {
+                    "title": "Read the markup",
+                    "content": "Look for <p> first. The angle brackets mark this as an instruction for the browser. The words after it are the text your visitor will read. The slash in </p> closes the element so the next sentence can have a different purpose."
+                  }
+                ],
+                "whyItMatters": [
+                  "Browsers separate paragraphs with space, making directions easier to scan."
+                ],
+                "syntax": {
+                  "language": "html",
+                  "template": "<p>Follow the blue trail to the lake.</p>",
+                  "parts": [
+                    {
+                      "token": "p",
+                      "name": "Tag name",
+                      "description": "Paragraph"
+                    }
+                  ]
+                },
+                "examples": [
+                  {
+                    "id": "example-p",
+                    "title": "A lakeside guide",
+                    "code": "<p>Follow the blue trail to the lake.</p>",
+                    "language": "html",
+                    "expectedOutput": "Follow the blue trail to the lake.",
+                    "outputType": "html_preview",
+                    "lineExplanation": [
+                      {
+                        "line": 1,
+                        "explanation": "Only “Follow the blue trail to the lake.” appears on the page. The tags give it structure."
+                      }
+                    ],
+                    "tryItYourself": "Change the text between the tags and watch the preview."
+                  }
+                ],
+                "visualizations": [
+                  {
+                    "id": "diagram-p",
+                    "type": "anatomy",
+                    "title": "Inside the element",
+                    "interactive": true,
+                    "nodes": [
+                      {
+                        "id": "start",
+                        "label": "<p>",
+                        "description": "Opening tag"
+                      },
+                      {
+                        "id": "words",
+                        "label": "Follow the blue trail to the lake.",
+                        "description": "Visible text"
+                      },
+                      {
+                        "id": "end",
+                        "label": "</p>",
+                        "description": "Closing tag"
+                      }
+                    ],
+                    "edges": [
+                      {
+                        "from": "start",
+                        "to": "words"
+                      },
+                      {
+                        "from": "words",
+                        "to": "end"
+                      }
+                    ],
+                    "animationSteps": [
+                      {
+                        "order": 1,
+                        "highlight": "start",
+                        "explanation": "Start the element."
+                      },
+                      {
+                        "order": 2,
+                        "highlight": "words",
+                        "explanation": "Add the words."
+                      },
+                      {
+                        "order": 3,
+                        "highlight": "end",
+                        "explanation": "Close the element."
+                      }
+                    ]
+                  }
+                ],
+                "commonMistakes": [
+                  {
+                    "title": "Missing slash",
+                    "incorrectCode": "<p>Follow the blue trail to the lake.<p>",
+                    "correctCode": "<p>Follow the blue trail to the lake.</p>",
+                    "reason": "The browser sees two opening tags.",
+                    "solution": "Insert a slash before the final tag name."
+                  }
+                ],
+                "practicalTasks": [
+                  {
+                    "id": "task-p",
+                    "type": "coding",
+                    "title": "Give directions",
+                    "xp": 10,
+                    "objective": "Add directions below the title.",
+                    "instructions": [
+                      "Write a p element with your own text."
+                    ],
+                    "editor": {
+                      "provider": "monaco",
+                      "theme": "monokai",
+                      "language": "html",
+                      "starterCode": "<h1>River walk</h1>\n",
+                      "fileName": "index.html",
+                      "livePreview": true,
+                      "allowReset": true
+                    },
+                    "validation": {
+                      "type": "html_structure",
+                      "rules": [
+                        {
+                          "path": "h1",
+                          "content": true,
+                          "count": 1,
+                          "label": "One h1 with text"
+                        },
+                        {
+                          "path": "p",
+                          "content": true,
+                          "count": 1,
+                          "label": "One p with text"
+                        }
+                      ]
+                    },
+                    "hints": [
+                      {
+                        "level": 1,
+                        "text": "Start with <p>."
+                      }
+                    ],
+                    "solution": {
+                      "code": "<h1>River walk</h1>\n<p>Start at the bridge.</p>",
+                      "explanation": "Each element wraps its own text."
+                    },
+                    "completion": {
+                      "requireAllRules": true,
+                      "allowRetry": true,
+                      "saveAttempts": true
+                    }
+                  }
+                ],
+                "recap": [
+                  "Use p for a paragraph."
+                ],
+                "quiz": {
+                  "version": 2,
+                  "title": "Paragraphs",
+                  "description": "Choose one answer.",
+                  "totalQuestions": 1,
+                  "questions": [
+                    {
+                      "id": "q1",
+                      "type": "single",
+                      "difficulty": "easy",
+                      "question": "Which tag opens a paragraph?",
+                      "options": [
+                        "<p>",
+                        "</p>"
+                      ],
+                      "correctAnswers": [
+                        "A"
+                      ],
+                      "explanation": "The slash marks the closing tag."
+                    }
+                  ]
+                }
+              }
+            ],
+            "assessment": {
+              "version": 2,
+              "title": "Structure check",
+              "description": "Choose one answer.",
+              "totalQuestions": 1,
+              "questions": [
+                {
+                  "id": "q1",
+                  "type": "single",
+                  "difficulty": "easy",
+                  "question": "Which tag identifies the main heading?",
+                  "options": [
+                    "<h1>",
+                    "<p>"
+                  ],
+                  "correctAnswers": [
+                    "A"
+                  ],
+                  "explanation": "h1 marks the highest level heading."
+                }
+              ]
+            }
+          }
+        ],
+        "assessment": {
+          "version": 2,
+          "title": "Review",
+          "description": "Choose one answer.",
+          "totalQuestions": 1,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "single",
+              "difficulty": "easy",
+              "question": "What does a closing tag contain?",
+              "options": [
+                "A slash before the name",
+                "A question mark"
+              ],
+              "correctAnswers": [
+                "A"
+              ],
+              "explanation": "For example, </p> closes a paragraph."
+            }
+          ]
+        }
+      }
+    ],
+    "miniProjects": [
+      {
+        "id": "practice",
+        "title": "Plan a trail guide",
+        "requirements": [
+          "Draft a title and two sentences."
+        ]
+      }
+    ],
+    "finalProject": {
+      "id": "guide",
+      "title": "Publish your guide locally",
+      "requirements": [
+        "Create index.html with a heading and two paragraphs.",
+        "Open it in your browser."
+      ],
+      "acceptanceCriteria": [
+        "The title appears above two distinct paragraphs."
+      ]
+    },
+    "finalAssessment": {
+      "version": 2,
+      "title": "Final check",
+      "description": "Choose one answer.",
+      "totalQuestions": 1,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "difficulty": "easy",
+          "question": "What does the visitor see for <p>Lake</p>?",
+          "options": [
+            "Lake",
+            "<p>Lake</p>"
+          ],
+          "correctAnswers": [
+            "A"
+          ],
+          "explanation": "The browser interprets the tags and displays their content."
+        }
+      ]
+    },
+    "resources": [
+      {
+        "title": "HTML reference",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTML"
+      }
+    ],
+    "completionCriteria": {
+      "requiredLessonPercentage": 100,
+      "requiredTaskPercentage": 100,
+      "minimumQuizScore": 70,
+      "finalProjectRequired": true
+    }
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import PythonCard from "../_components/PythonCard";
 import React, { useEffect, useState, useCallback } from "react";
 import { Input } from "../../../@/components/ui/input";
 import { Button } from "../../../@/components/ui/button";
@@ -139,6 +140,7 @@ function Explore() {
                 </Button>
             </div>
 
+            <PythonCard search={searchQuery}/>
             {/* Loading Skeleton */}
             {isLoading && (
                 <div className="space-y-4">

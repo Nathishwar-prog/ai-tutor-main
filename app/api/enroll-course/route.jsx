@@ -87,6 +87,9 @@ export async function GET(req) {
 
       return successResponse(serialize({
         courses: courseData,
+        ...(courseData.courseContent?.[0]?.v3 && enrollmentData ? (await database.query(
+          'SELECT document, state FROM course_documents LEFT JOIN course_progress_v3 ON enrollment_id=$2 WHERE cid=$1',
+          [courseId,enrollmentData.id])).rows[0]:{}),
         enrollCourse: enrollmentData
       }));
     }

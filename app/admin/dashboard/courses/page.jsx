@@ -1,5 +1,6 @@
 "use client";
 
+import ImportCourse from "./ImportCourse";
 import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -155,7 +156,7 @@ export default function CoursesManagement() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold">Courses Management</h2>
+        <h2 className="text-3xl font-bold">Courses Management</h2><ImportCourse refresh={fetchCourses}/>
         <p className="text-muted-foreground">Manage all platform courses</p>
       </div>
 
@@ -235,7 +236,7 @@ export default function CoursesManagement() {
                             size="sm"
                             onClick={() =>
                               window.open(
-                                `/workspace/view-course/${course.cid}`,
+                                course.courseContent?.[0]?.v3 ? `/course/${course.cid}/roadmap` : `/workspace/view-course/${course.cid}`,
                                 "_blank"
                               )
                             }
@@ -245,7 +246,7 @@ export default function CoursesManagement() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => handleEdit(course)}
+                            disabled={course.courseContent?.[0]?.v3} onClick={() => handleEdit(course)}
                           >
                             <Edit className="h-4 w-4" />
                           </Button>

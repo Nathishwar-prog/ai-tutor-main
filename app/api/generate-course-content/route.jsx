@@ -235,8 +235,8 @@ export async function POST(req) {
         }
 
         const ownership = and(eq(coursesTable.cid, courseId), eq(coursesTable.userEmail, user.ownerEmail));
-        const [owned] = await db.select({ id: coursesTable.id }).from(coursesTable).where(ownership);
-        if (!owned || courseId === "html-studio") {
+        const [owned] = await db.select({ content:coursesTable.courseContent, id: coursesTable.id }).from(coursesTable).where(ownership);
+        if (!owned || owned.content?.[0]?.v3 || courseId === "html-studio") {
           sendProgress('error', 'Only the course author can generate lessons.');
           controller.close();
           return;

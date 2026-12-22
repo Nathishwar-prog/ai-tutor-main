@@ -102,3 +102,9 @@ Open /course/html-studio/roadmap after signing in. The first lesson includes loc
 On a new database, apply the authentication and learning migrations first. Set ADMIN_EMAILS to an existing course owner and run `npm run course:html`. The command applies drizzle/0004_html_labs.sql, updates the course under the stable html-studio ID, then verifies the saved content. Chapter positions are persisted identifiers. Keep their ordering stable when updating lessons.
 
 Use npm run dev or npm run build to stage same-origin Monaco assets. Run `node --test scripts/html.test.mjs` for offline tests. After a production build, run scripts/html-browser.mjs with HTML_SMOKE=1 and Chrome installed for the integration test. Use a development database. This creates a temporary learner, enrolls it in HTML Studio, then removes the test records on exit.
+
+## Workspace AI tools
+
+The tutor, quiz studio and project planner use GEMINI_API_KEY on the server. STUDIO_MODEL optionally overrides gemini-3.1-flash-lite. Prompts send the topic or project brief, or the current message and up to ten prior turns, to Gemini.
+
+Run npm run quiz:migrate on a legacy database before using the new quiz routes. The transaction converts existing reviewed prompts, checks every quiz and applies drizzle/0005_quiz.sql. Unknown free-response questions stop the migration for manual review. Version 2 stores JSONB with ordered options and correctAnswers as uppercase option letters. Multiple selection uses exact-set scoring. The copyable answer key makes this a practice tool. Run node --test scripts/studio.test.mjs for offline schema and scoring checks.

@@ -74,9 +74,9 @@ function registerTheme(monaco) {
     },
   });
 }
-export default function StudioEditor({ initial, onEdit }) {
+export default function StudioEditor({ initial, onEdit, language="html", initialTheme="monokai" }) {
   const [state, setState] = useState("loading");
-  const [theme, setTheme] = useState("monokai");
+  const [theme, setTheme] = useState(initialTheme);
   const instance = useRef(null);
   useEffect(() => {
     const pending = loadEditor();
@@ -98,7 +98,7 @@ export default function StudioEditor({ initial, onEdit }) {
     return (
       <textarea
         className="h-80 w-full bg-[#1e1e1e] p-4 font-mono text-white"
-        aria-label="Plain HTML editor"
+        aria-label={"Plain "+language+" editor"}
         maxLength={maxLength}
         defaultValue={initial}
         onChange={(e) => onEdit(e.target.value)}
@@ -108,10 +108,10 @@ export default function StudioEditor({ initial, onEdit }) {
     <div className="min-w-0 bg-[#1e1e1e] text-white">
       <Editor
         height="320px"
-        language="html"
+        language={language}
         theme={theme}
         defaultValue={initial}
-        options={options}
+        options={{...options,ariaLabel:language+" practice editor"}}
         beforeMount={registerTheme}
         loading={loading}
         onMount={(editor) => {

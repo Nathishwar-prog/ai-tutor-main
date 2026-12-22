@@ -195,6 +195,81 @@ function Workspace() {
 
       <div className="space-y-7">
         <AILearningInsights hasCourses={enrolledCourses.length > 0} />
+        <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+          {/* Pomodoro Focus Timer */}
+          <StudyTimer />
+
+          {/* Learning Streak Tracker */}
+          <LearningStreak />
+
+          {/* Quick AI Accelerator Actions */}
+          <Card className="border border-border/80 bg-card shadow-xs md:col-span-2 xl:col-span-1">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <BrainCircuit className="h-3.5 w-3.5 text-primary" />
+                AI Accelerators
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 p-5 pt-0">
+              <Link href="/workspace/doubt-clarification" className="block">
+                <div className="flex items-center justify-between p-2.5 rounded-lg border border-border/60 hover:border-primary/40 hover:bg-accent/40 transition-all text-xs group cursor-pointer">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-md bg-primary/10 text-primary flex items-center justify-center">
+                      <HelpCircle className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">
+                        AI Tutor
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        Simple explanations and examples
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
+                </div>
+              </Link>
+
+              <Link href="/workspace/ai-quiz" className="block">
+                <div className="flex items-center justify-between p-2.5 rounded-lg border border-border/60 hover:border-primary/40 hover:bg-accent/40 transition-all text-xs group cursor-pointer">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                      <BrainCircuit className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">
+                        AI Quiz Generator
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        Test knowledge retention
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
+                </div>
+              </Link>
+
+              <Link href="/workspace/project-guidance" className="block">
+                <div className="flex items-center justify-between p-2.5 rounded-lg border border-border/60 hover:border-primary/40 hover:bg-accent/40 transition-all text-xs group cursor-pointer">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                      <Lightbulb className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">
+                        Project Guidance
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        Real-world build roadmaps
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
+                </div>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
         <ProgressDashboard
           progress={progress}
           recentActivity={recentActivity}
@@ -324,82 +399,6 @@ function Workspace() {
           achievements={achievements}
           loading={loading && !data}
         />
-
-        <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {/* Pomodoro Focus Timer */}
-          <StudyTimer />
-
-          {/* Learning Streak Tracker */}
-          <LearningStreak />
-
-          {/* Quick AI Accelerator Actions */}
-          <Card className="border border-border/80 bg-card shadow-xs">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <BrainCircuit className="h-3.5 w-3.5 text-primary" />
-                AI Accelerators
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 p-5 pt-0">
-              <Link href="/workspace/doubt-clarification" className="block">
-                <div className="flex items-center justify-between p-2.5 rounded-lg border border-border/60 hover:border-primary/40 hover:bg-accent/40 transition-all text-xs group cursor-pointer">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-md bg-primary/10 text-primary flex items-center justify-center">
-                      <HelpCircle className="w-3.5 h-3.5" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">
-                        Doubt Clarification
-                      </p>
-                      <p className="text-[10px] text-muted-foreground">
-                        Instant conceptual answers
-                      </p>
-                    </div>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
-                </div>
-              </Link>
-
-              <Link href="/workspace/ai-quiz" className="block">
-                <div className="flex items-center justify-between p-2.5 rounded-lg border border-border/60 hover:border-primary/40 hover:bg-accent/40 transition-all text-xs group cursor-pointer">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                      <BrainCircuit className="w-3.5 h-3.5" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">
-                        AI Quiz Generator
-                      </p>
-                      <p className="text-[10px] text-muted-foreground">
-                        Test knowledge retention
-                      </p>
-                    </div>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
-                </div>
-              </Link>
-
-              <Link href="/workspace/project-guidance" className="block">
-                <div className="flex items-center justify-between p-2.5 rounded-lg border border-border/60 hover:border-primary/40 hover:bg-accent/40 transition-all text-xs group cursor-pointer">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                      <Lightbulb className="w-3.5 h-3.5" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-foreground group-hover:text-primary transition-colors">
-                        Project Guidance
-                      </p>
-                      <p className="text-[10px] text-muted-foreground">
-                        Real-world build roadmaps
-                      </p>
-                    </div>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
-                </div>
-              </Link>
-            </CardContent>
-          </Card>
-        </div>
       </div>
     </div>
   );

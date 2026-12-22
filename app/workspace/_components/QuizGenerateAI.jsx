@@ -1,365 +1,264 @@
 "use client";
-
-import React, { useState, useRef, useEffect } from "react";
-import { Button } from "../../../@/components/ui/button";
-import { Input } from "../../../@/components/ui/input";
-import { Badge } from "../../../@/components/ui/badge";
-import { ScrollArea } from "../../../@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../../@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../../@/components/ui/card";
-import { QuizRenderer } from "../../../@/components/quiz/QuizRenderer";
-import { 
-  Bot, Clock, Target, Loader2, Copy, Check, 
-  Sparkles, TrendingUp, BookOpen, CheckCircle2, 
-  X, BrainCircuit, Rocket, Activity, ChevronRight, 
-  Layers, RotateCcw, Zap
+import { useState } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  BrainCircuit,
+  Check,
+  CircleDot,
+  CodeXml,
+  SquareCheckBig,
+  Bug,
+  RotateCcw,
 } from "lucide-react";
-import MarkdownRenderer from "./MarkdownRenderer";
-
-// Typewriter Wrapper for Quiz Headers
-const TypewriterHeader = ({ content, onComplete, speed = 15 }) => {
-  const [displayed, setDisplayed] = useState("");
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    if (index < content.length) {
-      const timer = setTimeout(() => {
-        setDisplayed(prev => prev + content[index]);
-        setIndex(prev => prev + 1);
-      }, speed);
-      return () => clearTimeout(timer);
-    } else if (onComplete) {
-      onComplete();
-    }
-  }, [index, content, speed, onComplete]);
-
-  return <>{displayed}</>;
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { QuizRenderer } from "@/components/quiz/QuizRenderer";
+import { formats } from "../../../lib/studio/quiz.mjs";
+import { StudioFrame, Choices, CopyButton, Status, post } from "./StudioFrame";
+const cards = {
+  single: [CircleDot, "One best answer"],
+  multiple: [SquareCheckBig, "Select all that apply"],
+  output: [CodeXml, "Trace a snippet"],
+  debug: [Bug, "Find the line to fix"],
 };
-
-const QuizGenerateAI = ({ isOpen: propIsOpen, onClose }) => {
-  const [isOpen, setIsOpen] = useState(propIsOpen);
-  const [quizData, setQuizData] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
-  const [copiedQuizId, setCopiedQuizId] = useState(null);
-  
-  const [formData, setFormData] = useState({
-    topic: "",
-    difficulty: "medium",
-    questionCount: 5,
-    questionTypes: ["multiple_choice", "short_answer"]
-  });
-
-  useEffect(() => {
-    setIsOpen(propIsOpen);
-  }, [propIsOpen]);
-
-  const handleClose = () => {
-    setIsOpen(false);
-    resetQuiz();
-    setFormData({
-      topic: "",
-      difficulty: "medium",
-      questionCount: 5,
-      questionTypes: ["multiple_choice", "short_answer"]
-    });
-    if (onClose) onClose();
-  };
-
-  const generateQuiz = async () => {
-    if (!formData.topic.trim()) return;
-
-    setIsLoading(true);
-    setQuizData(null);
-
+export default function QuizGenerateAI(props) {
+  const [topic, setTopic] = useState(""),
+    [difficulty, setDifficulty] = useState("medium"),
+    [count, setCount] = useState("5"),
+    [types, setTypes] = useState(Object.keys(formats));
+  const [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [quiz, setQuiz] = useState(null),
+    [saved, setSaved] = useState(false);
+  async function save(value) {
+    setBusy(true);
+    setError("");
     try {
-      const response = await fetch('/api/quiz-generate-ai', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+      await post("quizzes", {
+        quizId: value.quizId,
+        topic: topic.trim(),
+        difficulty,
+        questionCount: Number(count),
+        questionTypes: types,
+        quizData: value,
       });
-
-      const data = await response.json();
-
-      if (data.success) {
-        const quizId = await saveQuizToDatabase(data.quiz);
-        setQuizData({...data.quiz,quizId});
-        setIsTyping(true);
-      } else {
-        throw new Error(data.error || 'Failed to generate quiz');
-      }
-    } catch (error) {
-      console.error('Error generating quiz:', error);
-      alert('Failed to generate quiz. Please try again.');
+      setSaved(true);
+      window.dispatchEvent(new Event("learning-update"));
+    } catch {
+      setError("This quiz is ready, but could not be saved to your library.");
     } finally {
-      setIsLoading(false);
+      setBusy(false);
     }
-  };
-
-  const saveQuizToDatabase = async (quiz) => {
+  }
+  async function generate(e) {
+    e.preventDefault();
+    if (!topic.trim() || !types.length || busy) return;
+    setBusy(true);
+    setError("");
     try {
-      const quizId = `quiz_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      const saved = await fetch('/api/quizzes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          quizId,
-          title: quiz.title || formData.topic,
-          description: quiz.description || "",
-          topic: formData.topic,
-          difficulty: formData.difficulty,
-          questionCount: quiz.totalQuestions || quiz.questions.length,
-          quizData: quiz
-        }),
+      const response = await post("quiz-generate-ai", {
+        topic: topic.trim(),
+        difficulty,
+        questionCount: Number(count),
+        questionTypes: types,
       });
-      if (!saved.ok) throw new Error('Quiz not saved');
-      window.dispatchEvent(new Event('learning-update'));
-      return quizId;
-    } catch (error) {
-      console.error('Error saving quiz:', error);
-      throw error;
+      const next = { ...response.quiz, quizId: crypto.randomUUID() };
+      setQuiz(next);
+      await save(next);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
     }
-  };
-
-  const resetQuiz = () => {
-    setQuizData(null);
-    setIsTyping(false);
-  };
-
-  const copyQuizToClipboard = async () => {
-    if (!quizData) return;
-    const quizText = `Quiz: ${quizData.title}\n\n${quizData.description}\n\n` +
-      quizData.questions.map((q, i) => 
-        `${i + 1}. ${q.question}\n` +
-        (q.code || q.codeExample ? `\nCode Context:\n${q.code || q.codeExample}\n` : '') +
-        (q.options ? (Array.isArray(q.options) ? q.options.map((opt, j) => `   ${String.fromCharCode(65 + j)}. ${opt}`).join('\n') : Object.entries(q.options).map(([k, v]) => `   ${k}. ${v}`).join('\n')) : '') + 
-        `\nCorrect Answer: ${q.correctAnswer}\nExplanation: ${q.explanation}\n`
-      ).join('\n---\n\n');
-  
-    try {
-      await navigator.clipboard.writeText(quizText);
-      setCopiedQuizId(true);
-      setTimeout(() => setCopiedQuizId(null), 2000);
-    } catch (err) {
-      console.error('Failed to copy quiz: ', err);
-    }
-  };
-
-  if (!isOpen) return null;
-
+  }
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
-      <div className="bg-card border border-border/80 shadow-2xl w-full max-w-4xl h-[92vh] max-h-[850px] flex flex-col overflow-hidden rounded-xl">
-        
-        {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-border/70 flex justify-between items-center bg-card flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
-              <BrainCircuit className="h-5 w-5" />
+    <StudioFrame
+      {...props}
+      title="Quiz studio"
+      subtitle="Build a practice set and review every answer."
+      icon={BrainCircuit}
+    >
+      <div className="bg-gradient-to-br from-primary/[.045] to-background p-4 sm:p-7">
+        {quiz ? (
+          <div className="mx-auto max-w-3xl space-y-4">
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={() => {
+                  setQuiz(null);
+                  setError("");
+                  setSaved(false);
+                }}
+              >
+                <RotateCcw />
+                New quiz
+              </Button>
+              <Button variant="ghost" asChild size="sm">
+                <Link href="/workspace/quizzes">Quiz library</Link>
+              </Button>
+              <CopyButton
+                label="Copy quiz JSON"
+                text={JSON.stringify(quiz, null, 2)}
+              />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-foreground">AI Assessment Studio</h2>
-                <Badge variant="subtle" className="text-[10px] text-primary">Adaptive Engine</Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">Generate tailored quizzes and knowledge validations</p>
-            </div>
-          </div>
-          
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            onClick={handleClose} 
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
-
-        {/* Modal Body */}
-        <ScrollArea className="flex-1 bg-background">
-          <div className="p-6 max-w-3xl mx-auto space-y-6">
-            {!quizData && !isLoading ? (
-              <div className="space-y-6 py-2">
-                <div className="text-center space-y-2">
-                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                    Configure Assessment Parameters
-                  </h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
-                    Define the subject area and complexity level. Our AI will construct a targeted assessment to evaluate your comprehension.
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-border/70 bg-card p-5 sm:p-6 shadow-sm space-y-5">
-                  <div className="space-y-2">
-                    <label className="text-xs font-semibold text-foreground flex items-center gap-2">
-                      <Target className="h-3.5 w-3.5 text-primary" />
-                      Assessment Topic or Domain
-                    </label>
-                    <Input
-                      value={formData.topic}
-                      onChange={(e) => setFormData(prev => ({ ...prev, topic: e.target.value }))}
-                      placeholder="e.g. Asynchronous JavaScript & Event Loop, Docker Containerization..."
-                      className="h-10 text-sm"
-                      autoFocus
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label className="text-xs font-semibold text-foreground flex items-center gap-2">
-                        <TrendingUp className="h-3.5 w-3.5 text-primary" />
-                        Target Proficiency
-                      </label>
-                      <Select
-                        value={formData.difficulty}
-                        onValueChange={(value) => setFormData(prev => ({ ...prev, difficulty: value }))}
-                      >
-                        <SelectTrigger className="h-10 text-sm">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="easy">Beginner Fundamentals</SelectItem>
-                          <SelectItem value="medium">Intermediate Professional</SelectItem>
-                          <SelectItem value="hard">Advanced Specialist</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="text-xs font-semibold text-foreground flex items-center gap-2">
-                        <Layers className="h-3.5 w-3.5 text-primary" />
-                        Question Count
-                      </label>
-                      <Select
-                        value={formData.questionCount.toString()}
-                        onValueChange={(value) => setFormData(prev => ({ ...prev, questionCount: parseInt(value) }))}
-                      >
-                        <SelectTrigger className="h-10 text-sm">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="3">3 Questions (Quick Check)</SelectItem>
-                          <SelectItem value="5">5 Questions (Balanced Review)</SelectItem>
-                          <SelectItem value="10">10 Questions (Comprehensive)</SelectItem>
-                          <SelectItem value="15">15 Questions (Mastery Test)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  <Button
-                    onClick={generateQuiz}
-                    disabled={!formData.topic.trim() || isLoading}
-                    className="w-full gap-2 shadow-sm mt-2"
-                  >
-                    <Rocket className="h-4 w-4" />
-                    Generate Assessment
-                  </Button>
-                </div>
-              </div>
-            ) : isLoading ? (
-              <div className="flex flex-col items-center justify-center min-h-[350px] text-center space-y-4">
-                <div className="h-12 w-12 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
-                <div className="space-y-1">
-                  <h4 className="text-base font-semibold text-foreground">Synthesizing Questions...</h4>
-                  <p className="text-xs text-muted-foreground">
-                    Analyzing domain concepts, formatting answer choices, and preparing explanations.
-                  </p>
-                </div>
-              </div>
+            <h2 className="text-2xl font-semibold tracking-tight">
+              {quiz.title}
+            </h2>
+            <p className="text-sm text-muted-foreground">{quiz.description}</p>
+            <Status error={error} busy={busy && "Saving quiz…"} />
+            {saved ? (
+              <p className="flex items-center gap-2 text-xs font-medium text-primary">
+                <Check className="size-4" />
+                Saved in your quiz library · {quiz.estimatedTime}
+              </p>
             ) : (
-              <div className="space-y-6">
-                {/* Result Overview Header */}
-                <div className="rounded-xl border border-border/70 bg-card p-5 shadow-sm space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="subtle" className="text-primary text-[10px] capitalize">
-                          {formData.difficulty} Level
-                        </Badge>
-                        <Badge variant="outline" className="text-[10px]">
-                          {quizData.totalQuestions || quizData.questions?.length} Questions
-                        </Badge>
-                      </div>
-                      <h3 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
-                        <TypewriterHeader content={quizData.title || formData.topic} onComplete={() => setIsTyping(false)} />
-                      </h3>
-                    </div>
-
-                    {!isTyping && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={copyQuizToClipboard}
-                        className="h-8 px-2.5 text-xs gap-1.5 flex-shrink-0"
-                      >
-                        {copiedQuizId ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 text-primary" />
-                            <span>Copied</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5" />
-                            <span>Copy</span>
-                          </>
-                        )}
-                      </Button>
-                    )}
-                  </div>
-
-                  {quizData.description && (
-                    <div className="text-xs text-muted-foreground border-t border-border/50 pt-3 leading-relaxed">
-                      <MarkdownRenderer content={quizData.description} />
-                    </div>
-                  )}
-
-                  {quizData.learningObjectives && quizData.learningObjectives.length > 0 && (
-                    <div className="border-t border-border/50 pt-3">
-                      <span className="text-[11px] font-semibold text-foreground block mb-2 uppercase tracking-wider">
-                        Evaluated Competencies:
-                      </span>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {quizData.learningObjectives.map((objective, index) => (
-                          <div key={index} className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-primary flex-shrink-0" />
-                            <span className="truncate">{objective}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Quiz Content Preview */}
-                <div className="rounded-xl border border-border/70 bg-card p-5 shadow-sm">
-                  <QuizRenderer 
-                    questions={quizData.questions || []}
-                    mode="attempt" quizId={quizData.quizId}
-                    showAnswers={false}
-                    onRetake={() => {}}
-                  />
-                </div>
-
-                <div className="flex justify-end gap-3 pt-2">
-                  <Button 
-                    onClick={resetQuiz} 
-                    variant="outline"
-                    size="sm"
-                    className="gap-1.5"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Configure Another Assessment
-                  </Button>
+              !busy && <Button onClick={() => save(quiz)}>Retry save</Button>
+            )}
+            <QuizRenderer
+              quizId={saved ? quiz.quizId : null}
+              questions={quiz.questions}
+            />
+          </div>
+        ) : (
+          <form
+            onSubmit={generate}
+            className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]"
+          >
+            <fieldset
+              disabled={busy}
+              className="min-w-0 space-y-6 rounded-2xl border bg-card p-4 shadow-xs sm:p-6"
+            >
+              <div>
+                <label
+                  htmlFor="quiz-topic"
+                  className="text-lg font-semibold tracking-tight"
+                >
+                  What do you want to practice?
+                </label>
+                <Input
+                  id="quiz-topic"
+                  className="mt-3 h-12"
+                  placeholder="Try Python loops or JavaScript arrays"
+                  required
+                  maxLength={180}
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                />
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {["Python lists", "SQL joins", "React hooks"].map((t) => (
+                    <Button
+                      type="button"
+                      key={t}
+                      variant="outline"
+                      size="sm"
+                      className="rounded-full text-xs"
+                      onClick={() => setTopic(t)}
+                    >
+                      {t}
+                    </Button>
+                  ))}
                 </div>
               </div>
-            )}
-          </div>
-        </ScrollArea>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Choices
+                  label="Difficulty"
+                  values={{ easy: "Easy", medium: "Medium", hard: "Hard" }}
+                  value={difficulty}
+                  onChange={setDifficulty}
+                />
+                <Choices
+                  label="Questions"
+                  values={{ 5: "5", 10: "10", 15: "15" }}
+                  value={count}
+                  onChange={setCount}
+                />
+              </div>
+              <fieldset className="min-w-0">
+                <legend className="mb-3 text-sm font-semibold">
+                  Question formats
+                </legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {Object.entries(cards).map(([key, [Icon, hint]]) => {
+                    const active = types.includes(key);
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() =>
+                          setTypes(
+                            active
+                              ? types.filter((t) => t !== key)
+                              : [...types, key],
+                          )
+                        }
+                        className="flex items-center gap-3 rounded-xl border p-4 text-left hover:border-primary/60 aria-pressed:border-primary/50 aria-pressed:bg-primary/5"
+                      >
+                        <Icon className="size-5 shrink-0 text-primary" />
+                        <span className="flex-1 text-sm font-medium">
+                          {formats[key]}
+                          <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                            {hint}
+                          </span>
+                        </span>
+                        {active && <Check className="size-4 text-primary" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            </fieldset>
+            <aside className="space-y-4 lg:sticky lg:top-4">
+              <div className="lesson-grid space-y-5 rounded-2xl bg-[#092e29] p-5 text-white">
+                <BookOpen className="size-7 text-teal-200" />
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-widest text-teal-200">
+                    Your practice set
+                  </p>
+                  <h2 className="mt-2 text-xl font-semibold">
+                    {topic.trim() || "Choose a topic"}
+                  </h2>
+                </div>
+                <div className="grid grid-cols-2 gap-3 border-y border-white/15 py-4 text-sm">
+                  <div>
+                    <strong className="block text-2xl">{count}</strong>questions
+                  </div>
+                  <div>
+                    <strong className="block text-2xl">
+                      {Math.ceil(count * 1.5)} min
+                    </strong>
+                    estimated
+                  </div>
+                </div>
+                <p className="text-sm leading-6 text-teal-50">
+                  {types.length} formats selected. Get hints as you go and
+                  explanations after you submit.
+                </p>
+                <Button
+                  className="w-full bg-teal-200 text-teal-950 hover:bg-teal-100"
+                  disabled={busy || !topic.trim() || !types.length}
+                >
+                  Generate quiz
+                  <ArrowRight />
+                </Button>
+              </div>
+              <Status
+                error={
+                  error || (!types.length ? "Select at least one format." : "")
+                }
+                busy={busy && "Writing questions and checking answer keys…"}
+              />
+              <Button asChild className="w-full" variant="outline">
+                <Link href="/workspace/quizzes">Open saved quizzes</Link>
+              </Button>
+            </aside>
+          </form>
+        )}
       </div>
-    </div>
+    </StudioFrame>
   );
-};
-
-export default QuizGenerateAI;
+}

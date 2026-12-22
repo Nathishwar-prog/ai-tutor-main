@@ -3,6 +3,7 @@
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { SelectedChapterIndexContext } from "../../../context/SelectedChapterIndexContext";
 import React, { useEffect, useState, useRef, useCallback } from "react";
+import ReaderV3 from "../_components/ReaderV3";
 import WorkspaceNavbar from "../../workspace/_components/WorkspaceNavbar";
 import ChapterListSidebar from "../_components/ChapterListSidebar";
 import dynamic from "next/dynamic";
@@ -131,6 +132,7 @@ function Course() {
     );
   }
 
+  if(courseInfo.document) return <><WorkspaceNavbar/><ReaderV3 course={courseInfo.document.course} initial={courseInfo.state}/></>;
   const courseTitle = courseInfo?.courses?.name || "Interactive Course";
 
   return (

@@ -12,11 +12,13 @@ if (process.env.HTML_SMOKE !== "1")
 const dev = process.env.MONACO_DEV === "1";
 const editorOnly = dev || process.env.MONACO_ONLY === "1";
 process.env.NODE_ENV = dev ? "development" : "production";
-const app=dev?null:next({dev:false,hostname:"localhost"});
+const app = dev ? null : next({ dev: false, hostname: "localhost" });
 await app?.prepare();
-const server=app?createServer(app.getRequestHandler()):null;
-if(server) await new Promise(r=>server.listen(0,"127.0.0.1",r));
-const origin=dev?"http://localhost:3000":"http://127.0.0.1:"+server.address().port;
+const server = app ? createServer(app.getRequestHandler()) : null;
+if (server) await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const origin = dev
+  ? "http://localhost:3000"
+  : "http://127.0.0.1:" + server.address().port;
 const email = "lab-" + randomUUID() + "@example.invalid";
 let browser, id, page;
 try {

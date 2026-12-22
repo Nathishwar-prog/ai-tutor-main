@@ -79,7 +79,7 @@ export default function Roadmap() {
             {course.description && <p className="max-w-xl text-sm leading-6 text-emerald-50/90">{course.description}</p>}
             <div className="flex flex-wrap items-center gap-4 text-sm">
               <span className="inline-flex items-center gap-2"><BookOpen className="size-4" />{total} chapters</span>
-              <span className="inline-flex items-center gap-2">{course.cid==="html-studio" ? <>{total} Monaco labs</> : <><Video className="size-4" />{videoCount} videos</>}</span>
+              <span className="inline-flex items-center gap-2">{chapters[0]?.v3 ? "Interactive course" : course.cid==="html-studio" ? <>{total} Monaco labs</> : <><Video className="size-4" />{videoCount} videos</>}</span>
               {course.level && <span>{course.level}</span>}
             </div>
           </div>
@@ -88,7 +88,7 @@ export default function Roadmap() {
             <Progress value={percent} aria-label="Course progress" className="h-2" />
             <p className="text-sm text-muted-foreground">{done.size} of {total} chapters complete</p>
             {chapters.length > 0 && (enrollment ?
-              <Button className="w-full" asChild><Link href={link(nextIndex)}>
+              <Button className="w-full" asChild><Link href={chapters[0]?.v3 ? path : link(nextIndex)}>
                 {next < 0 ? "Review course" : done.size ? "Resume course" : "Start course"} <ArrowRight />
               </Link></Button> :
               <Button disabled={saving} className="w-full" onClick={enroll}>{saving ? "Enrolling…" : "Enroll to start"}</Button>)}
@@ -112,7 +112,7 @@ export default function Roadmap() {
                   <span className="min-w-0 flex-1 space-y-1">
                     <span className="block text-base font-semibold">{title}</span>
                     <span className="block text-xs font-normal text-muted-foreground">
-                      {chapter.lab ? chapter.stage+" · Coding lab" : topics(chapter).length+" topics · "+videos(chapter).length+" videos"} · {complete ? "Completed" : current ? "Up next" : "Not started"}
+                      {chapter.v3 ? chapter.levelTitle+" · "+topics(chapter).length+" lessons" : chapter.lab ? chapter.stage+" · Coding lab" : topics(chapter).length+" topics · "+videos(chapter).length+" videos"} · {complete ? "Completed" : current ? "Up next" : "Not started"}
                     </span>
                   </span>
                 </AccordionTrigger>

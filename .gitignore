@@ -44,3 +44,7 @@ next-env.d.ts
 
 /public/monaco/
 /.next-dev/
+/.next-local/
+
+# Local source attachment (the tracked copy is in content/courses).
+/KnowGrow_Python_Course.json

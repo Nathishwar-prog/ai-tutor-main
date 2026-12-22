@@ -82,24 +82,7 @@ export const CourseContentSchema = z.object({
   chapterName: z.string().optional()
 });
 
-export const QuizSchema = z.object({
-  title: z.string(),
-  description: z.string(),
-  learningObjectives: z.array(z.string()).optional().default([]),
-  questions: z.array(z.object({
-    id: z.number().or(z.string()),
-    type: z.enum(["multiple_choice", "true_false", "fill_blank", "short_answer", "code"]),
-    question: z.string(),
-    options: z.array(z.string()).optional(),
-    correctAnswer: z.string().or(z.number()).transform(v => String(v)),
-    explanation: z.string(),
-    hint: z.string().optional(),
-    codeExample: z.string().optional(),
-    difficulty: z.enum(["easy", "medium", "hard"]).optional().default("medium")
-  })),
-  totalQuestions: z.number().or(z.string().transform(v => parseInt(v, 10))),
-  estimatedTime: z.string().optional()
-});
+export {QuizSchema} from "../../lib/studio/quiz.mjs";
 
 /**
  * Validates AI output against a Zod schema after sanitization.

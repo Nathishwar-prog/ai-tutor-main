@@ -1,273 +1,247 @@
 "use client";
-
-import React, { useState, useEffect } from "react";
-import { Button } from "../../../@/components/ui/button";
-import { Input } from "../../../@/components/ui/input";
-import { Badge } from "../../../@/components/ui/badge";
-import { ScrollArea } from "../../../@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../../@/components/ui/select";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../@/components/ui/card";
-import { Loader2, Target, BookOpen, ArrowLeft, Sparkles, RefreshCw, Copy, Check, X, Layers } from "lucide-react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  Route,
+  LayoutDashboard,
+  CalendarDays,
+  Wallet,
+  Layers3,
+  Target,
+  Flag,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  useRecommendationGate,
+  RecommendationGateDialog,
+} from "@/components/RecommendationGate";
+import { StudioFrame, Choices, Status, post } from "./StudioFrame";
 import ProjectGuidanceRenderer from "./ProjectGuidanceRenderer";
-
-const ProjectGuidanceAI = ({ isOpen: propIsOpen, onClose }) => {
-  const [isOpen, setIsOpen] = useState(propIsOpen);
-  const [projectGuidance, setProjectGuidance] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [copiedMessageId, setCopiedMessageId] = useState(null);
-  const [projectForm, setProjectForm] = useState({
-    description: "",
-    skillLevel: "intermediate",
-    technologies: [],
-    timeline: "flexible"
-  });
-  const [showForm, setShowForm] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    setIsOpen(propIsOpen);
-  }, [propIsOpen]);
-
-  const handleClose = () => {
-    setIsOpen(false);
-    handleReset();
-    if (onClose) onClose();
-  };
-
-  const copyToClipboard = async (text) => {
+const ideas = [
+  [
+    CalendarDays,
+    "Study planner",
+    "Help students plan a week of study, track assignments and see overdue tasks.",
+  ],
+  [
+    Wallet,
+    "Expense tracker",
+    "Help roommates split bills and see who owes whom at the end of each month.",
+  ],
+  [
+    LayoutDashboard,
+    "Portfolio",
+    "Build a portfolio with case studies, a contact form and a filterable gallery.",
+  ],
+];
+export default function ProjectGuidanceAI(props) {
+  const router = useRouter(),
+    gate = useRecommendationGate();
+  const [description, setDescription] = useState(""),
+    [technologies, setTechnologies] = useState(""),
+    [skillLevel, setLevel] = useState("beginner"),
+    [timeline, setTimeline] = useState("One week");
+  const [result, setResult] = useState(null),
+    [editing, setEditing] = useState(true),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  async function generate(level) {
+    setError("");
+    setBusy(true);
     try {
-      await navigator.clipboard.writeText(JSON.stringify(text, null, 2));
-      setCopiedMessageId("guidance");
-      setTimeout(() => setCopiedMessageId(null), 2000);
-    } catch (err) {
-      console.error('Failed to copy text: ', err);
-    }
-  };
-
-  const submitProjectForm = async () => {
-    if (!projectForm.description.trim() || isLoading) return;
-    
-    setIsLoading(true);
-    setError(null);
-    setShowForm(false);
-
-    try {
-      const response = await fetch('/api/project-guidance-ai', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          projectDescription: projectForm.description,
-          skillLevel: projectForm.skillLevel,
-          technologies: projectForm.technologies,
-          timeline: projectForm.timeline,
-          conversationHistory: []
-        }),
+      const { guidance } = await post("project-guidance-ai", {
+        description,
+        technologies,
+        skillLevel: level,
+        timeline,
       });
-
-      const data = await response.json();
-
-      if (data.success && data.response) {
-        setProjectGuidance(data.response);
-      } else {
-        throw new Error(data.error || 'Failed to get response');
-      }
-    } catch (error) {
-      console.error('Error:', error);
-      setError("Failed to generate project guidance. Please try again.");
-      setShowForm(true);
+      setResult(guidance);
+      setEditing(false);
+    } catch (e) {
+      setError(e.message);
     } finally {
-      setIsLoading(false);
+      setBusy(false);
     }
-  };
-
-  const handleReset = () => {
-    setProjectGuidance(null);
-    setShowForm(true);
-    setError(null);
-    setProjectForm({
-      description: "",
-      skillLevel: "intermediate",
-      technologies: [],
-      timeline: "flexible"
+  }
+  function submit(e) {
+    e.preventDefault();
+    if (busy || gate.isChecking || !description.trim()) return;
+    const key = crypto.randomUUID();
+    gate.checkGate({
+      context: "PROJECT_GUIDANCE",
+      currentContentId: key,
+      targetContentId: key,
+      onAllow: () => generate(skillLevel),
+      onSimplify: () => {
+        setLevel("beginner");
+        generate("beginner");
+      },
+      onRevise: (topics) =>
+        router.push(
+          "/workspace/resources?revision=true&topics=" +
+            encodeURIComponent(JSON.stringify(topics)),
+        ),
     });
-  };
-
-  if (!isOpen) return null;
-
+  }
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200">
-      <div className="bg-card rounded-xl shadow-2xl w-full max-w-4xl h-[92vh] max-h-[850px] flex flex-col overflow-hidden border border-border/80">
-        <div className="px-5 py-3.5 border-b border-border/70 flex justify-between items-center bg-card flex-shrink-0">
-          <div className="flex items-center gap-3">
-            {!showForm && projectGuidance && (
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={handleReset}
-                className="h-8 w-8 p-0 mr-1"
+    <StudioFrame
+      {...props}
+      title="Project guidance"
+      subtitle="Turn an idea into a build plan you can test."
+      icon={Route}
+    >
+      <div className="bg-gradient-to-br from-primary/[.045] to-background p-4 sm:p-7">
+        <form
+          onSubmit={submit}
+          className={
+            editing
+              ? "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]"
+              : "hidden"
+          }
+        >
+          <fieldset
+            className="min-w-0 space-y-6 rounded-2xl border bg-card p-4 shadow-xs sm:p-6"
+            disabled={busy || gate.isChecking}
+          >
+            <div className="space-y-2">
+              <label
+                htmlFor="idea"
+                className="text-xl font-semibold tracking-tight"
               >
-                <ArrowLeft className="h-4 w-4" />
+                What are you building?
+              </label>
+              <p className="text-sm text-muted-foreground">
+                Describe who will use it, their main problem and what success
+                looks like.
+              </p>
+              <textarea
+                required
+                id="idea"
+                className="min-h-36 w-full resize-y rounded-xl border bg-background p-4 text-sm leading-6"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                maxLength={2000}
+                placeholder="I want to help students organize assignments and see what’s due this week…"
+              />
+              <div className="flex flex-wrap gap-2">
+                {ideas.map(([Icon, label, text]) => (
+                  <Button
+                    key={label}
+                    variant="outline"
+                    size="sm"
+                    type="button"
+                    className="rounded-full text-xs"
+                    onClick={() => setDescription(text)}
+                  >
+                    <Icon />
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+            <Choices
+              label="Your experience"
+              values={{
+                beginner: "Beginner",
+                intermediate: "Intermediate",
+                advanced: "Advanced",
+              }}
+              value={skillLevel}
+              onChange={setLevel}
+            />
+            <Choices
+              label="Time available"
+              values={{
+                "One weekend": "2 days",
+                "One week": "1 week",
+                "One month": "1 month",
+                Flexible: "Flexible",
+              }}
+              value={timeline}
+              onChange={setTimeline}
+            />
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="stack">
+                Preferred tools (optional)
+              </label>
+              <Input
+                id="stack"
+                className="h-11"
+                value={technologies}
+                onChange={(e) => setTechnologies(e.target.value)}
+                maxLength={240}
+                placeholder="React, Python, PostgreSQL"
+              />
+            </div>
+          </fieldset>
+          <aside className="space-y-4">
+            <div className="lesson-grid space-y-6 rounded-2xl bg-[#092e29] p-6 text-white">
+              <h2 className="text-xl font-semibold">Your project plan</h2>
+              {[
+                [Target, "First release", "Choose what to build first."],
+                [
+                  Layers3,
+                  "Architecture",
+                  "Understand how the tools fit together.",
+                ],
+                [Flag, "Milestones", "Track tasks and test each result."],
+              ].map(([Icon, title, body]) => (
+                <div key={title} className="flex items-start gap-3">
+                  <Icon className="mt-1 size-5 shrink-0 text-teal-200" />
+                  <div>
+                    <strong className="text-sm">{title}</strong>
+                    <p className="text-sm text-teal-100">{body}</p>
+                  </div>
+                </div>
+              ))}
+              <Button
+                className="w-full bg-teal-200 text-teal-950 hover:bg-teal-100"
+                disabled={gate.isChecking || busy || !description.trim()}
+              >
+                Build my plan
+                <ArrowRight />
+              </Button>
+            </div>
+            <Status
+              error={error}
+              busy={
+                busy
+                  ? "Planning milestones and tests…"
+                  : gate.isChecking && "Checking recommendations…"
+              }
+            />
+            {result && (
+              <Button
+                type="button"
+                disabled={busy}
+                variant="outline"
+                onClick={() => setEditing(false)}
+              >
+                Return to plan
               </Button>
             )}
-            <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-foreground">Project Mentor AI</h2>
-                <Badge variant="subtle" className="text-[10px] text-primary">Architecture Studio</Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">Tailored architectural milestones, tech stacks, and step-by-step guidance</p>
-            </div>
+          </aside>
+        </form>
+        <RecommendationGateDialog
+          open={gate.showGateDialog}
+          onOpenChange={gate.closeGate}
+          gateResult={gate.gateResult}
+          onProceedAnyway={gate.handleProceedAnyway}
+          onRevise={gate.handleRevise}
+          onSimplify={gate.handleSimplify}
+        />
+        {result && (
+          <div hidden={editing}>
+            <ProjectGuidanceRenderer
+              key={JSON.stringify(result)}
+              guidance={result}
+              edit={() => setEditing(true)}
+            />
           </div>
-          <div className="flex items-center gap-2">
-            {projectGuidance && (
-              <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => copyToClipboard(projectGuidance)}
-                  className="h-8 text-xs gap-1.5"
-                >
-                  {copiedMessageId === "guidance" ? (
-                    <><Check className="h-3.5 w-3.5 text-primary" /> Copied</>
-                  ) : (
-                    <><Copy className="h-3.5 w-3.5" /> Export</>
-                  )}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleReset}
-                  className="h-8 text-xs gap-1.5"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  New Project
-                </Button>
-              </>
-            )}
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              onClick={handleClose}
-              className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-
-        <ScrollArea className="flex-1 bg-background">
-          <div className="p-4 sm:p-6 max-w-3xl mx-auto">
-            {showForm ? (
-              <div className="space-y-6">
-                <div className="text-center space-y-1.5">
-                  <h3 className="text-xl font-bold tracking-tight text-foreground">Describe Your Project Concept</h3>
-                  <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                    Provide requirements or goals. Our AI mentor will synthesize a production architecture and step-by-step implementation roadmap.
-                  </p>
-                </div>
-
-                {error && (
-                  <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs">
-                    {error}
-                  </div>
-                )}
-
-                <div className="rounded-xl border border-border/70 bg-card p-5 sm:p-6 shadow-sm space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-foreground">Project Description & Scope *</label>
-                    <textarea
-                      value={projectForm.description}
-                      onChange={(e) => setProjectForm(prev => ({ ...prev, description: e.target.value }))}
-                      placeholder="e.g. Build a collaborative markdown editor with real-time sync using WebSockets and conflict-free replicated data types..."
-                      className="w-full min-h-[120px] p-3 border border-border/70 rounded-lg resize-none bg-background text-xs text-foreground focus:ring-1 focus:ring-primary focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-foreground">Skill Level</label>
-                      <Select
-                        value={projectForm.skillLevel}
-                        onValueChange={(value) => setProjectForm(prev => ({ ...prev, skillLevel: value }))}
-                      >
-                        <SelectTrigger className="h-9 text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="beginner">Beginner</SelectItem>
-                          <SelectItem value="intermediate">Intermediate</SelectItem>
-                          <SelectItem value="advanced">Advanced</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-foreground">Timeline</label>
-                      <Select
-                        value={projectForm.timeline}
-                        onValueChange={(value) => setProjectForm(prev => ({ ...prev, timeline: value }))}
-                      >
-                        <SelectTrigger className="h-9 text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="1-week">1 Week Sprint</SelectItem>
-                          <SelectItem value="1-month">1 Month Standard</SelectItem>
-                          <SelectItem value="3-months">3 Months In-Depth</SelectItem>
-                          <SelectItem value="flexible">Flexible Pacing</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-foreground">Preferred Technologies (Optional)</label>
-                    <Input
-                      value={projectForm.technologies.join(", ")}
-                      onChange={(e) => setProjectForm(prev => ({ 
-                        ...prev, 
-                        technologies: e.target.value.split(",").map(t => t.trim()).filter(t => t)
-                      }))}
-                      placeholder="e.g. Next.js, FastAPI, PostgreSQL, Redis"
-                      className="h-9 text-xs"
-                    />
-                    <p className="text-[11px] text-muted-foreground">Separate technologies with commas</p>
-                  </div>
-
-                  <div className="pt-2">
-                    <Button
-                      onClick={submitProjectForm}
-                      disabled={!projectForm.description.trim() || isLoading}
-                      className="w-full gap-2 shadow-sm"
-                    >
-                      <Sparkles className="h-4 w-4" />
-                      Generate Architecture Plan
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            ) : isLoading ? (
-              <div className="flex flex-col items-center justify-center py-16 space-y-4 text-center">
-                <div className="h-12 w-12 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
-                <div className="space-y-1">
-                  <h4 className="text-base font-semibold text-foreground">Synthesizing Project Blueprint</h4>
-                  <p className="text-xs text-muted-foreground max-w-sm">
-                    Designing system architecture, recommended tech stacks, and step-by-step milestones...
-                  </p>
-                </div>
-              </div>
-            ) : projectGuidance ? (
-              <ProjectGuidanceRenderer guidance={projectGuidance} />
-            ) : null}
-          </div>
-        </ScrollArea>
+        )}
       </div>
-    </div>
+    </StudioFrame>
   );
-};
-
-export default ProjectGuidanceAI;
+}

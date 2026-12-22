@@ -121,26 +121,7 @@ function QuizViewPage() {
 
     const isOwner = quiz?.createdBy === user?.id;
     
-    const normalizeQuestions = () => {
-        const rawQuestions = Array.isArray(quiz?.quizData) 
-            ? quiz.quizData 
-            : quiz?.quizData?.questions || [];
-        
-        return rawQuestions.map((q, idx) => ({
-            id: q.id || idx,
-            question: q.question,
-            options: q.options,
-            correctAnswer: q.correctAnswer,
-            explanation: q.explanation,
-            hint: q.hint,
-            type: q.type,
-            difficulty: q.difficulty,
-            code: q.code || q.codeExample,
-            codeExample: q.code || q.codeExample
-        }));
-    };
-
-    const questions = normalizeQuestions();
+    const questions=quiz?.quizData?.questions || [];
     const quizMetadata = quiz?.quizData || {};
 
     const handleConfidenceSubmit = async (payload) => {

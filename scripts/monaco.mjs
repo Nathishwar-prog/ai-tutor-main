@@ -24,7 +24,7 @@ await build({
   stdin: {
     resolveDir: process.cwd(),
     contents: `
-    import "${base}/basic-languages/html/html.contribution.js";
+    import "${base}/basic-languages/monaco.contribution.js";
     import "${base}/language/html/monaco.contribution.js";
     export * from "${base}/editor/edcore.main.js";
   `,

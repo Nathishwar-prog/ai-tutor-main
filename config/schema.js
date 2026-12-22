@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, primaryKey, check, index, text, boolean, integer, json, pgTable, varchar, timestamp, uuid, serial } from "drizzle-orm/pg-core";
+import { bigint, primaryKey, check, index, text, boolean, integer, json, jsonb, pgTable, varchar, timestamp, uuid, serial } from "drizzle-orm/pg-core";
 
 export const usersTable = pgTable("users", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -54,7 +54,8 @@ export const quizzesTable = pgTable('quizzes', {
   topic: varchar({ length: 255 }).notNull(),
   difficulty: varchar({ length: 50 }).notNull(),
   questionCount: integer().notNull(),
-  quizData: json().notNull(),
+  schemaVersion: integer().notNull().default(2),
+  quizData: jsonb().notNull(),
   userEmail: varchar({ length: 255 }).references(() => usersTable.email).notNull(),
   createdBy: varchar({ length: 255 }),
   createdAt: timestamp().notNull().defaultNow()
@@ -124,3 +125,12 @@ export const htmlAttempts = pgTable("html_attempts",{
   passedAt: instant("passed_at"),
   updatedAt: instant("updated_at").defaultNow().notNull()
 },t=>[primaryKey({columns:[t.userId,t.cid,t.chapter]}),check("html_attempts_chapter_check",sql`${t.chapter} >= 0`),check("html_attempts_code_check",sql`length(${t.code}) <= 12000`)]);
+
+export const courseDocuments=pgTable("course_documents",{
+ cid:varchar({length:255}).primaryKey().references(()=>coursesTable.cid,{onDelete:"cascade"}),
+ slug:varchar({length:255}).notNull().unique(),document:jsonb().notNull()
+});
+export const courseProgressV3=pgTable("course_progress_v3",{
+ enrollmentId:integer("enrollment_id").primaryKey().references(()=>enrollCourseTable.id,{onDelete:"cascade"}),
+ state:jsonb().notNull().default({})
+});

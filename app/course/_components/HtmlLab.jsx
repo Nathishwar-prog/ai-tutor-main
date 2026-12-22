@@ -118,7 +118,7 @@ function render(node, key, line) {
   }
 }
 
-function Preview({ analysis, line }) {
+export function Preview({ analysis, line }) {
   const html = analysis.tree?.children.find((n) => n.tag === "html");
   const body = html?.children.find((n) => n.tag === "body");
   const title = html?.children
