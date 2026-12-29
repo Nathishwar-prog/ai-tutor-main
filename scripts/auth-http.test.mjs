@@ -27,7 +27,7 @@ test("production HTTP sign-in boundary", async t => {
     assert.match(response.headers.get("location"), /sign-in\?next=/);
   }
   assert.equal((await visit("/api/user")).status, 401);
-  for (const path of ["/api/html-lab","/api/notifications","/api/notifications/stream","/api/achievements"]) {
+  for (const path of ["/api/garden","/api/html-lab","/api/notifications","/api/notifications/stream","/api/achievements"]) {
     assert.equal((await visit(path)).status,401,path);
   }
   const post = (action, source = origin) => visit("/api/auth", {

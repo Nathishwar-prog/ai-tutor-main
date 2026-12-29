@@ -254,3 +254,25 @@ test("all 87 pages can complete in order using isolated service contract fixture
     87,
   );
 });
+
+import { pythonCourseInfo, courseProgress } from "../lib/learning/progress.mjs";
+test("shared chapter renderer preserves the 19 chapters and every ordered Python section", () => {
+  const { courses } = pythonCourseInfo(index.overview, null);
+  const chapters = courses.courseContent;
+  assert.deepEqual(
+    chapters.map((ch) => ch.chapterId),
+    course.levels.flatMap((l) => l.chapters.map((ch) => ch.id)),
+  );
+  assert.deepEqual(
+    chapters.flatMap((ch) => ch.courseData.topics.map((t) => t.id)),
+    [...index.pages.keys()],
+  );
+  const done = chapters[0].courseData.topics.map((t) => ({
+    kind: "lesson",
+    lesson_id: t.id,
+  }));
+  const { enrollCourse } = pythonCourseInfo(index.overview, { done, xp: 80 });
+  assert.deepEqual(enrollCourse.completedChapters, [0]);
+  assert.equal(courseProgress(courses, enrollCourse).next, 1);
+  assert.equal(enrollCourse.xp, 80);
+});

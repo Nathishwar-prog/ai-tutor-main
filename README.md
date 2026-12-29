@@ -1,4 +1,20 @@
-# KnowGrow authentication
+# KnowGrow
+
+## Knowledge Garden
+
+Open **Workspace → Knowledge Garden**. The local demo uses separate synthetic learners and does not need hosted credentials.
+
+- [Foundations, PDF import, projects, learning search, choices and exports](GARDEN-EXTENSIONS.md)
+- [Today, recovery, recall, goals and weekly reports](GARDEN-STUDY.md)
+- [Feature audit](GARDEN-AUDIT.md)
+- [Learner guide](GARDEN-GUIDE.md)
+- [Local demo, setup and reset](GARDEN-SETUP.md)
+- [Technical flow](GARDEN-FLOW.md)
+- [Verification report](GARDEN-VERIFICATION.md)
+- [Launch priorities](GARDEN-PRIORITIES.md)
+- [Optional AI evaluation](GARDEN-EVAL.md)
+
+## KnowGrow authentication
 
 The app uses email and password, verified through Resend, with optional TOTP two-step verification. It uses Next.js Node middleware, PostgreSQL and signed JWTs. No external identity account is needed.
 

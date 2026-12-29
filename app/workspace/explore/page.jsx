@@ -1,6 +1,5 @@
 "use client";
 
-import PythonCard from "../_components/PythonCard";
 import React, { useEffect, useState, useCallback } from "react";
 import { Input } from "../../../@/components/ui/input";
 import { Button } from "../../../@/components/ui/button";
@@ -37,7 +36,7 @@ function Explore() {
         }, 300);
 
         return () => clearTimeout(timeoutId);
-    }, [searchQuery]);
+    }, [searchQuery,courseList]);
 
     const GetCourseList = async () => {
         try {
@@ -140,7 +139,6 @@ function Explore() {
                 </Button>
             </div>
 
-            <PythonCard search={searchQuery}/>
             {/* Loading Skeleton */}
             {isLoading && (
                 <div className="space-y-4">

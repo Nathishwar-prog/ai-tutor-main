@@ -1,3 +1,5 @@
+import {pythonCourse} from "../../../lib/file-courses/service";
+import {pythonCourseInfo} from "../../../lib/learning/progress.mjs";
 import { coursesTable } from "../../../config/schema";
 import { db } from "../../../config/db";
 import { desc, eq, sql, and, getTableColumns } from "drizzle-orm";
@@ -45,6 +47,9 @@ export async function GET(req) {
         courseJson: safeParseJson(row.courseJson)
       }));
       
+      const {courseContent,...card}=pythonCourseInfo((await pythonCourse()).overview).courses;
+      const text=[card.name,card.category,card.level,card.description].join(" ").toLowerCase();
+      if((searchQuery||"").toLowerCase().split(/\s+/).every(word=>text.includes(word)))parsedResult.unshift(card);
       return successResponse(serialize(parsedResult));
     }
 

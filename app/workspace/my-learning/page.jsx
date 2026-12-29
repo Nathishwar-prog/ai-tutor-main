@@ -1,6 +1,5 @@
 "use client";
 
-import PythonCard from "../_components/PythonCard";
 import React, { useState, useEffect } from "react";
 import WelcomeBanner from "../_components/WelcomeBanner";
 import EnrollCourseCard from "../_components/EnrollCourseCard";
@@ -68,7 +67,6 @@ function MyLearning() {
                 </Button>
             </div>
 
-            <PythonCard enrolled/>
             {/* Loading State */}
             {isLoading && (
                 <div className="space-y-4">

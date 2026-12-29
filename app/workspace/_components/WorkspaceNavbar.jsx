@@ -150,6 +150,7 @@ export default function WorkspaceNavbar() {
   ];
 
   const resourceItems = [
+    {title:'Knowledge Garden',icon:Library,path:'/workspace/garden'},
     { title: 'Documentation', icon: FileText, path: '/workspace/resources/docs' },
     { title: 'References', icon: Library, path: '/workspace/resources/references' },
     { title: 'Cheatsheets', icon: Library, path: '/workspace/cheatsheet-folder' },

@@ -1,3 +1,4 @@
+import {pythonEnrollment} from "../../../lib/file-courses/service";
 import { announce } from "../../../lib/learning/live.mjs";
 import { database } from "../../../lib/auth/database.mjs";
 import { saveProgress } from "../../../lib/learning/activity.mjs";
@@ -118,6 +119,8 @@ export async function GET(req) {
       }
     }));
 
+    const python=await pythonEnrollment(user.id);
+    if(python)serializedEnrollments.unshift(python);
     return successResponse(serialize(serializedEnrollments));
   } catch (error) {
     console.error("[API /enroll-course GET] Error:", error);

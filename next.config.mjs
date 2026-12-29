@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    outputFileTracingIncludes: {"/api/learn/python":["./content/courses/python.json"]},
+    outputFileTracingIncludes: {"/api/learn/python":["./content/courses/python.json"],"/api/courses":["./content/courses/python.json"],"/api/enroll-course":["./content/courses/python.json"],"/api/dashboard":["./content/courses/python.json"]},
     // Give the Next 16 development server a fresh manifest directory on Windows.
     distDir: process.env.NODE_ENV === "development" ? ".next-local" : ".next",
     images: {

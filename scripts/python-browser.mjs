@@ -21,9 +21,23 @@ const origin = dev
   ? "http://localhost:3000"
   : "http://127.0.0.1:" + server.address().port;
 
+process.env.AUTH_ORIGIN = origin;
 let browser, id, page;
 try {
-  browser = await chromium.launch({ channel: "chrome", headless: true });
+  if (process.env.KG_TEST_BROWSER) {
+    const { createRequire } = await import("node:module");
+    const load = createRequire(process.env.KG_TEST_BROWSER + "/package.json");
+    const { default: binary } = await import(
+      load.resolve("@sparticuz/chromium")
+    );
+    browser = await chromium.launch({
+      args: binary.args.filter(
+        (a) => !["--single-process", "--disable-web-security"].includes(a),
+      ),
+      executablePath: await binary.executablePath(),
+      headless: true,
+    });
+  } else browser = await chromium.launch({ channel: "chrome", headless: true });
   const token = await db.transaction(async (tx) => {
     const {
       rows: [user],
@@ -72,8 +86,30 @@ try {
   await response.close();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(origin + "/workspace/explore");
+  await page
+    .locator("h3")
+    .getByText(course.title, { exact: true })
+    .or(page.locator("h3").filter({ hasText: course.title }))
+    .first()
+    .waitFor();
+  console.log("Verified Explore course grid");
   await page.goto(origin + "/course/python");
+  await page.getByText("Course roadmap", { exact: true }).waitFor();
+  await page.getByText("19 chapters", { exact: true }).waitFor();
   await page.getByText("Enroll to start").click();
+  await page.getByText("Hide Syllabus", { exact: true }).waitFor();
+  await page
+    .locator("main [data-topic] h3")
+    .filter({ hasText: first.title })
+    .first()
+    .waitFor();
+  await page
+    .locator("aside")
+    .getByText("Course progress", { exact: true })
+    .first()
+    .waitFor();
+  console.log("Verified shared roadmap, sidebar and topic layout");
   await page.locator(".monaco-editor").first().waitFor();
   await page.locator(".monaco-editor").first().click();
   await page.keyboard.press("Control+a");
@@ -110,6 +146,30 @@ try {
     ),
     0,
   );
+  await page.getByRole("button", { name: "Syllabus", exact: true }).click();
+  await page.getByRole("dialog").getByText("Course progress").waitFor();
+  await page.keyboard.press("Escape");
+  await page.goto(origin + "/workspace/my-learning");
+  await page
+    .getByRole("link", { name: /View roadmap for/ })
+    .filter({ hasText: /Learning/ })
+    .first()
+    .waitFor();
+  await page.locator('a[href="/course/python/roadmap"]').first().click();
+  const resumeLink = page.getByRole("link", { name: "Resume course" });
+  await resumeLink.waitFor();
+  assert.equal(
+    await resumeLink.getAttribute("href"),
+    "/course/python/py-lesson-002",
+  );
+  console.log("Verified mobile syllabus and My Learning roadmap");
+  const dashboard = await (
+    await page.request.get(origin + "/api/dashboard")
+  ).json();
+  assert.ok(
+    dashboard.data.courses.enrolled.some((x) => x.courses.cid === "python"),
+  );
+  console.log("Dashboard shows the enrolled Python course");
   const overview = await (
     await page.request.get(origin + "/api/learn/python")
   ).json();

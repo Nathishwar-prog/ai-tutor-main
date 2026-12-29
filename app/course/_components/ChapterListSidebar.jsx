@@ -28,10 +28,16 @@ function getChapterSubTopics(chapter) {
 
 function ChapterListSidebar({ courseInfo }) {
   const enrollCourse = courseInfo?.enrollCourse;
+  const list = React.useRef(null);
   const courseContent = courseInfo?.courses?.courseContent;
-  const { selectedChapterIndex, setSelectedChapterIndex } = useContext(
+  const { selectedChapterIndex, setSelectedChapterIndex,fileCourse } = useContext(
     SelectedChapterIndexContext
   );
+  React.useEffect(() => {
+    if(!fileCourse?.id)return;
+    const active = list.current?.querySelector('[aria-current="page"]');
+    if(active)active.scrollIntoView({block:"nearest"});
+  },[fileCourse?.id]);
   const {done,percent:progressPercent} = courseProgress(courseInfo.courses,enrollCourse);
   const completedChapter = [...done];
 
@@ -81,7 +87,7 @@ function ChapterListSidebar({ courseInfo }) {
       </div>
 
       {/* Chapter List */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-1">
+      <div ref={list} className="flex-1 overflow-y-auto p-3 space-y-1">
         <Accordion type="single" collapsible defaultValue={chaptersWithData[selectedChapterIndex]?.uniqueKey}>
           {chaptersWithData.map((chapter) => {
             const { uniqueKey, originalIndex, normalizedTitle, chapterSubTopics } = chapter;
@@ -103,7 +109,7 @@ function ChapterListSidebar({ courseInfo }) {
                 >
                   <AccordionTrigger
                     aria-current={isSelected ? "step" : undefined} className="px-3 py-3 hover:no-underline text-sm"
-                    onClick={() => setSelectedChapterIndex(originalIndex)}
+                    onClick={fileCourse?undefined:() => setSelectedChapterIndex(originalIndex)}
                   >
                     <div className="flex items-center gap-2.5 min-w-0 pr-2">
                       {isCompleted ? (
@@ -142,11 +148,11 @@ function ChapterListSidebar({ courseInfo }) {
                           if (!topicText) return null;
 
                           return (
-                            <button key={`${uniqueKey}-topic-${topicIndex}`}
+                            <button aria-current={fileCourse && fileCourse.id===topic?.id?"page":undefined} key={`${uniqueKey}-topic-${topicIndex}`}
                               onClick={() => setSelectedChapterIndex(originalIndex, topicIndex)}
-                              className="w-full text-sm text-muted-foreground hover:text-foreground py-2 px-2 rounded-md hover:bg-muted/40 transition-colors cursor-pointer flex items-center gap-2"
+                              className="aria-[current=page]:font-semibold aria-[current=page]:text-primary w-full text-sm text-muted-foreground hover:text-foreground py-2 px-2 rounded-md hover:bg-muted/40 transition-colors cursor-pointer flex items-center gap-2"
                             >
-                              <span className="h-1 w-1 rounded-full bg-border flex-shrink-0" />
+                              {topic?.done?<CheckCircle2 className="size-3 shrink-0 text-primary"/>:<span className="h-1 w-1 rounded-full bg-border flex-shrink-0" />}
                               <span className="text-left [overflow-wrap:anywhere]">{topicText}</span>
                             </button>
                           );

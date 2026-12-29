@@ -31,7 +31,7 @@ function CourseCard({ course, currentCourseId }) {
   const performEnroll = async () => {
     try {
       setLoading(true);
-      const result = await axios.post('/api/enroll-course', {
+      const result = course.fileVersion ? await axios.post('/api/learn/python',{action:'enroll',version:course.fileVersion,requestId:crypto.randomUUID()}) : await axios.post('/api/enroll-course', {
         courseId: course?.cid
       });
 

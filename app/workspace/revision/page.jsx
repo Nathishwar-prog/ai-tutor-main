@@ -48,6 +48,7 @@ export default function RevisionPage() {
 
     return (
         <div className="space-y-6 pb-12 max-w-4xl mx-auto">
+            <Link className="text-primary underline font-medium" href="/workspace/garden/revision">Open my Garden revision planner</Link>
             <div className="flex items-center gap-2">
                 <Button
                     variant="ghost"

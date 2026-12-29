@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {SelectedChapterIndexContext} from "../../../../context/SelectedChapterIndexContext";
+import { useEffect, useState,useContext } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, CirclePlay, ListTree, Video, Loader2 } from "lucide-react";
@@ -18,14 +19,18 @@ const videos = chapter => Array.isArray(chapter?.youtubeVideo) ? chapter.youtube
 const topics = chapter => Array.isArray(chapter?.courseData?.topics) ? chapter.courseData.topics : [];
 
 export default function Roadmap() {
-  const { courseId } = useParams();
-  const [data,setData] = useState(null);
+  const {courseId:routeCourseId}=useParams();
+  const file=useContext(SelectedChapterIndexContext)?.fileCourse;
+  const courseId=file?"python":routeCourseId;
+  const [loaded,setData] = useState(null);
+  const data=file?.info??loaded;
   const [error,setError] = useState("");
   const [version,setVersion] = useState(0);
   const [saving,setSaving] = useState(false);
   const path = "/course/" + encodeURIComponent(courseId);
 
   useEffect(() => {
+    if(file)return;
     const controller = new AbortController();
     async function load() {
       setError("");
@@ -43,7 +48,7 @@ export default function Roadmap() {
     const restore = () => { if (!document.hidden) load(); };
     document.addEventListener("visibilitychange",restore);
     return () => { controller.abort(); document.removeEventListener("visibilitychange",restore); };
-  }, [courseId,version]);
+  }, [courseId,version,!!file]);
 
   async function enroll() {
     setSaving(true);
@@ -59,8 +64,9 @@ export default function Roadmap() {
   const course = data?.courses;
   const enrollment = data?.enrollCourse;
   const {chapters,total,done,next,percent} = courseProgress(course,enrollment);
-  const nextIndex = Math.max(0,next);
-  const link = i => path + "?chapter=" + i;
+  const resumeChapter = file ? chapters.findIndex(ch=>topics(ch).some(t=>file.resume.endsWith("/"+t.id))) : -1;
+  const nextIndex = resumeChapter>=0 ? resumeChapter : Math.max(0,next);
+  const link = file?.link ?? (i => path + "?chapter=" + i);
   const videoCount = chapters.reduce((n,c)=>n+videos(c).length,0);
   return <div className="min-h-dvh bg-background">
     <WorkspaceNavbar />
@@ -79,7 +85,7 @@ export default function Roadmap() {
             {course.description && <p className="max-w-xl text-sm leading-6 text-emerald-50/90">{course.description}</p>}
             <div className="flex flex-wrap items-center gap-4 text-sm">
               <span className="inline-flex items-center gap-2"><BookOpen className="size-4" />{total} chapters</span>
-              <span className="inline-flex items-center gap-2">{chapters[0]?.v3 ? "Interactive course" : course.cid==="html-studio" ? <>{total} Monaco labs</> : <><Video className="size-4" />{videoCount} videos</>}</span>
+              <span className="inline-flex items-center gap-2">{file ? "Python · Monaco labs" : chapters[0]?.v3 ? "Interactive course" : course.cid==="html-studio" ? <>{total} Monaco labs</> : <><Video className="size-4" />{videoCount} videos</>}</span>
               {course.level && <span>{course.level}</span>}
             </div>
           </div>
@@ -88,10 +94,10 @@ export default function Roadmap() {
             <Progress value={percent} aria-label="Course progress" className="h-2" />
             <p className="text-sm text-muted-foreground">{done.size} of {total} chapters complete</p>
             {chapters.length > 0 && (enrollment ?
-              <Button className="w-full" asChild><Link href={chapters[0]?.v3 ? path : link(nextIndex)}>
-                {next < 0 ? "Review course" : done.size ? "Resume course" : "Start course"} <ArrowRight />
+              <Button className="w-full" asChild><Link href={file ? file.resume : chapters[0]?.v3 ? path : link(nextIndex)}>
+                {next < 0 ? "Review course" : done.size || file?.visited ? "Resume course" : "Start course"} <ArrowRight />
               </Link></Button> :
-              <Button disabled={saving} className="w-full" onClick={enroll}>{saving ? "Enrolling…" : "Enroll to start"}</Button>)}
+              <Button disabled={saving||file?.busy} className="w-full" onClick={file?.enroll??enroll}>{saving ? "Enrolling…" : "Enroll to start"}</Button>)}
           </div>
         </section>
         <section className="mx-auto max-w-4xl space-y-4 pb-12">
@@ -100,7 +106,7 @@ export default function Roadmap() {
           <Accordion type="multiple" defaultValue={[String(nextIndex)]} className="space-y-3">
             {chapters.map((chapter,i)=>{
               const complete = done.has(i);
-              const current = i === next;
+              const current = i === nextIndex && !complete;
               const title = chapter?.chapterName || chapter?.courseData?.chapterName || getDisplayTitle(chapter,i);
               return <AccordionItem key={i} value={String(i)}
                 className={"rounded-2xl border bg-card px-4 last:border-b sm:px-6 " + (current ? "border-primary/50 shadow-sm" : "")}>
@@ -112,7 +118,7 @@ export default function Roadmap() {
                   <span className="min-w-0 flex-1 space-y-1">
                     <span className="block text-base font-semibold">{title}</span>
                     <span className="block text-xs font-normal text-muted-foreground">
-                      {chapter.v3 ? chapter.levelTitle+" · "+topics(chapter).length+" lessons" : chapter.lab ? chapter.stage+" · Coding lab" : topics(chapter).length+" topics · "+videos(chapter).length+" videos"} · {complete ? "Completed" : current ? "Up next" : "Not started"}
+                      {file ? chapter.levelTitle+" · "+topics(chapter).length+" sections" : chapter.v3 ? chapter.levelTitle+" · "+topics(chapter).length+" lessons" : chapter.lab ? chapter.stage+" · Coding lab" : topics(chapter).length+" topics · "+videos(chapter).length+" videos"} · {complete ? "Completed" : current ? "Up next" : "Not started"}
                     </span>
                   </span>
                 </AccordionTrigger>
@@ -121,8 +127,8 @@ export default function Roadmap() {
                     {topics(chapter).map((topic,j)=>{
                       const text = sanitizeSubTopic(topic?.topic || topic?.name || "") || "Topic " + (j+1);
                       return <li key={j}>{enrollment ?
-                        <Link className="flex items-center gap-2 hover:text-primary hover:underline" href={link(i)+"&topic="+j}>
-                          <CirclePlay className="size-4 shrink-0" />{text}
+                        <Link className="flex items-center gap-2 hover:text-primary hover:underline" href={file?link(i,j):link(i)+"&topic="+j}>
+                          {topic.done?<CheckCircle2 className="size-4 shrink-0 text-primary"/>:<CirclePlay className="size-4 shrink-0" />}{text}
                         </Link> : text}</li>;
                     })}
                   </ol>
@@ -135,6 +141,7 @@ export default function Roadmap() {
               </AccordionItem>;
             })}
           </Accordion>}
+          {file?.content}
         </section>
       </>}
     </main>

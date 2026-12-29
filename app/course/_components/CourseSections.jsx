@@ -1,7 +1,16 @@
+import { useContext } from "react";
+import { SelectedChapterIndexContext } from "../../../context/SelectedChapterIndexContext";
 const card = "space-y-4 rounded-2xl border bg-card p-5 shadow-sm sm:p-7";
 export function Section({ title, children }) {
+  const embedded = useContext(SelectedChapterIndexContext)?.fileCourse?.page;
   return (
-    <section className={card}>
+    <section
+      className={
+        embedded
+          ? "space-y-4 border-t border-border/60 pt-5 first:border-0 first:pt-0"
+          : card
+      }
+    >
       <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
       {children}
     </section>

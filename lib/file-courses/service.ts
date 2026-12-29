@@ -1,4 +1,7 @@
 import "server-only";
+import { database } from "../auth/database.mjs";
+import { progress } from "./store.mjs";
+import { pythonCourseInfo } from "../learning/progress.mjs";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
@@ -20,4 +23,10 @@ export function pythonCourse() {
     cached = undefined;
     throw e;
   }));
+}
+
+export async function pythonEnrollment(userId: string) {
+  const { overview } = await pythonCourse();
+  const state = await progress(database, { user: userId, course: overview.id });
+  return state ? pythonCourseInfo(overview, state) : null;
 }

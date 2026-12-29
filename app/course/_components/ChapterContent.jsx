@@ -85,7 +85,7 @@ function ChapterContent({ courseInfo, onProgress }) {
     const router = useRouter();
     const enrollCourse = courseInfo?.enrollCourse;
     const courseContent = courseInfo?.courses?.courseContent;
-    const { selectedChapterIndex, setSelectedChapterIndex } = useContext(SelectedChapterIndexContext);
+    const { selectedChapterIndex, setSelectedChapterIndex,fileCourse:file } = useContext(SelectedChapterIndexContext);
     const [simplifiedMode, setSimplifiedMode] = useState(false);
 
     const {
@@ -114,15 +114,16 @@ function ChapterContent({ courseInfo, onProgress }) {
     }, [currentChapter]);
 
     const topics = useMemo(() => {
+        if(file)return [{topic:file.page.title}];
         return currentChapter?.courseData?.topics || [];
-    }, [currentChapter]);
+    }, [currentChapter,file]);
 
     const chapterName = useMemo(() => {
         return normalizeChapterTitle(currentChapter, selectedChapterIndex);
     }, [currentChapter, selectedChapterIndex]);
 
     let completedChapter = enrollCourse?.completedChapters ?? [];
-    const isCompleted = completedChapter.includes(selectedChapterIndex);
+    const isCompleted = file?file.completed:completedChapter.includes(selectedChapterIndex);
     const [loading, setLoading] = useState(false);
     const [showConfidence, setShowConfidence] = useState(false);
     const chapterStartTime = useRef(Date.now());
@@ -148,6 +149,7 @@ function ChapterContent({ courseInfo, onProgress }) {
     }, []);
 
     useEffect(() => {
+        if (file) return;
         chapterStartTime.current = Date.now();
         hasCompletedRef.current = completedChapter?.includes(selectedChapterIndex);
 
@@ -169,6 +171,7 @@ function ChapterContent({ courseInfo, onProgress }) {
     }, [selectedChapterIndex, chapterId, sendAbandonedOutcome]);
 
     useEffect(() => {
+        if (file) return;
         if (previousChapterRef.current !== selectedChapterIndex) {
             const prevChapterId = `chapter-${previousChapterRef.current}`;
             const wasCompleted = completedChapter?.includes(previousChapterRef.current);
@@ -183,6 +186,7 @@ function ChapterContent({ courseInfo, onProgress }) {
     }, [selectedChapterIndex, completedChapter, sendAbandonedOutcome]);
 
     useEffect(() => {
+        if (file) return;
         const handleBeforeUnload = () => {
             if (!hasCompletedRef.current) {
                 navigator.sendBeacon('/api/outcomes', JSON.stringify({
@@ -295,7 +299,7 @@ function ChapterContent({ courseInfo, onProgress }) {
                         <div className="flex items-center gap-3 text-xs text-muted-foreground pt-1">
                             <span className="flex items-center gap-1">
                                 <Clock className="h-3.5 w-3.5 text-primary" />
-                                ~{readingTime} min read
+                                {file?file.page.minutes+" min · "+file.page.kind+" · "+enrollCourse.xp+" XP":"~"+readingTime+" min read"}
                             </span>
                             {videoData.length > 0 && (
                                 <span className="flex items-center gap-1">
@@ -309,8 +313,8 @@ function ChapterContent({ courseInfo, onProgress }) {
                     <div className="flex items-center gap-2 flex-shrink-0">
                         {!isCompleted ? (
                             <Button
-                                onClick={saveProgress}
-                                disabled={loading}
+                                onClick={file?file.finish:saveProgress}
+                                disabled={loading||file?.busy}
                                 className="gap-2 shadow-sm"
                             >
                                 {loading ? (
@@ -320,7 +324,7 @@ function ChapterContent({ courseInfo, onProgress }) {
                                 )}
                                 Mark Completed
                             </Button>
-                        ) : (
+                        ) : file ? null : (
                             <Button
                                 variant="outline"
                                 onClick={saveProgress}
@@ -346,25 +350,26 @@ function ChapterContent({ courseInfo, onProgress }) {
                 {topics.length > 0 ? (
                     topics.map((topic, index) => (
                         <div
-                            data-topic={index} key={`${chapterId}-topic-${index}`}
+                            data-topic={file?file.topicIndex:index} key={`${chapterId}-topic-${index}`}
                             className="rounded-xl border border-border/70 bg-card p-4 sm:p-8 shadow-sm space-y-4"
                         >
                             <div className="flex items-center gap-3 border-b border-border/60 pb-3">
                                 <div className="h-7 w-7 rounded-md bg-primary/10 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0">
-                                    {index + 1}
+                                    {file?file.topicIndex+1:index + 1}
                                 </div>
                                 <h3 className="font-bold text-lg sm:text-xl text-foreground tracking-tight">
                                     {topic?.topic}
                                 </h3>
                             </div>
 
+                            {file ? <div className="space-y-6 text-sm leading-7 sm:text-base">{file.content}</div> : <>
                             <div
                                 id={`chapter-content-${chapterId}-${index}`}
                                 className="prose prose-emerald dark:prose-invert max-w-none text-sm sm:text-base leading-8 text-foreground/90 font-normal"
                                 dangerouslySetInnerHTML={{ __html: topic?.content }}
                             />
 
-                            <CodeEnhancer containerId={`chapter-content-${chapterId}-${index}`} />
+                            <CodeEnhancer containerId={`chapter-content-${chapterId}-${index}`} /></>}
                         </div>
                     ))
                 ) : (
@@ -378,11 +383,12 @@ function ChapterContent({ courseInfo, onProgress }) {
 
             {/* Bottom Chapter Navigation Bar */}
             <div className="flex flex-wrap gap-2 items-center justify-between pt-6 border-t border-border/70">
-                {selectedChapterIndex > 0 ? (
+                {file || selectedChapterIndex > 0 ? (
                     <Button
                         variant="outline"
                         size="sm"
                         onClick={() => {
+                            if(file)return router.push(file.previous);
                             setSelectedChapterIndex(selectedChapterIndex - 1);
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
@@ -395,9 +401,9 @@ function ChapterContent({ courseInfo, onProgress }) {
                     <div />
                 )}
 
-                {courseContent && selectedChapterIndex < courseContent.length - 1 && (
+                {(file?file.next:courseContent && selectedChapterIndex < courseContent.length - 1) && (
                     <Button
-                        onClick={handleNextChapterClick}
+                        onClick={file?()=>router.push(file.next):handleNextChapterClick}
                         disabled={isCheckingGate}
                         className="gap-2 shadow-sm"
                     >
@@ -408,16 +414,16 @@ function ChapterContent({ courseInfo, onProgress }) {
                             </>
                         ) : (
                             <>
-                                Next chapter <ArrowRight className="h-4 w-4" />
+                                {file?"Next":"Next chapter"} <ArrowRight className="h-4 w-4" />
                             </>
                         )}
                     </Button>
                 )}
             </div>
 
-            {selectedChapterIndex === courseContent.length - 1 && (
+            {(file?!file.next:selectedChapterIndex === courseContent.length - 1) && (
                 <div className="flex justify-end">
-                    <Button variant="outline" onClick={() => router.push("/course/"+encodeURIComponent(courseId)+"/roadmap")}>
+                    <Button variant="outline" onClick={() => router.push(file?"/course/python":"/course/"+encodeURIComponent(courseId)+"/roadmap")}>
                         View roadmap <ArrowRight />
                     </Button>
                 </div>

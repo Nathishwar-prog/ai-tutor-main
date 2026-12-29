@@ -1,5 +1,6 @@
 "use client";
 
+import {Progress as GardenProgress} from "./garden/Progress";
 import React, { useEffect, useState } from "react";
 import WelcomeBanner from "./_components/WelcomeBanner";
 import CourseCard from "./_components/CourseCard";
@@ -192,7 +193,21 @@ function Workspace() {
       />
 
       <WelcomeBanner />
+      <section className="my-6 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link className="text-xl font-semibold text-primary hover:underline" href="/workspace/garden">Knowledge Garden →</Link>
+          <div className="flex gap-3 text-sm font-medium">
+            <Link href="/workspace/garden/today" className="hover:underline">Today</Link>
+            <Link href="/workspace/garden/knowledge" className="hover:underline">Library</Link>
+            <Link href="/workspace/garden/quizzes" className="hover:underline">Practice</Link>
+            <Link href="/workspace/garden/revision" className="hover:underline">Revision</Link>
+          </div>
+        </div>
+      {data?.garden?.reminder&&<a className="block rounded-xl border p-4" href="/workspace/garden/revision">Study time · Open today’s due reviews</a>}
+      {data?.garden?.stats&&<GardenProgress compact {...data.garden}/>}
+      {!!data?.garden?.recent?.length&&<section className="rounded-xl border p-4"><h2 className="font-semibold">Recent knowledge</h2>{data.garden.recent.map(n=><a className="block text-primary underline break-words" href={"/workspace/garden/knowledge/"+n.id} key={n.id}>{n.title}</a>)}</section>}
 
+      </section>
       <div className="space-y-7">
         <AILearningInsights hasCourses={enrolledCourses.length > 0} />
         <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">

@@ -1,6 +1,6 @@
 # KnowGrow Python
 
-The signed-in entry point is [/course/python](/course/python). Explore lists the course and My Learning shows it after enrollment. Select a section from the chapter list or resume the last unfinished page. The course includes 52 lessons, 19 chapter assessments, five level assessments, nine mini-projects, a capstone and a final assessment.
+The signed-in entry point is [/course/python](/course/python). Explore lists the course and My Learning shows it after enrollment. The [roadmap](/course/python/roadmap) and lesson view reuse the shared course components. Select a section from a chapter or resume the last unfinished page. On small screens, use the Syllabus button. Mini-projects follow the lessons they depend on, level assessments follow each level’s last chapter, and the capstone and final assessment close the last chapter. The course includes 52 lessons, 19 chapter assessments, five level assessments, nine mini-projects, a capstone and a final assessment.
 
 ## Installation
 

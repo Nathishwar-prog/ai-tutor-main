@@ -16,19 +16,28 @@ import { Button } from "@/components/ui/button";
 const HtmlLab = dynamic(()=>import("../_components/HtmlLab"),{ssr:false});
 
 function Course() {
-  const { courseId } = useParams();
+  const {courseId:routeCourseId}=useParams();
+  const file=React.useContext(SelectedChapterIndexContext)?.fileCourse;
+  const courseId=file?"python":routeCourseId;
   const router = useRouter();
-  const [courseInfo, setCourseInfo] = useState(null);
+  const [loadedInfo, setCourseInfo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [index, setIndex] = useState(0);
+  const [storedIndex, setIndex] = useState(0);
+  const courseInfo=file?.info??loadedInfo;
+  const index=file?.chapterIndex??storedIndex;
   const reader = useRef(null);
   const trigger = useRef(null);
   const selectedFromSheet = useRef(false);
   const setSelectedChapterIndex = useCallback((next, topic) => {
     selectedFromSheet.current = mobileOpen;
+    if(file){
+      setMobileOpen(false);
+      router.push(file.link(next,topic));
+      return;
+    }
     setIndex(next);
     const query = new URLSearchParams({ chapter:next });
     if(Number.isInteger(topic))query.set("topic",topic);
@@ -39,13 +48,14 @@ function Course() {
       if (section) section.scrollIntoView({ block: "start" });
       else reader.current?.scrollTo(0, 0);
     });
-  }, [mobileOpen]);
+  }, [mobileOpen,file,router]);
 
   useEffect(() => {
+    if (file) { reader.current?.focus({preventScroll:true}); return; }
     if (loading || !courseInfo) return;
     const topic = new URLSearchParams(window.location.search).get("topic");
     if (topic && /^\d+$/.test(topic)) reader.current?.querySelector('[data-topic="'+topic+'"]')?.scrollIntoView({block:"start"});
-  }, [loading,courseInfo?.courses]);
+  }, [loading, file?.id, !!courseInfo]);
 
   const mountedRef = useRef(true);
 
@@ -75,6 +85,7 @@ function Course() {
   }, [courseId,router]);
 
   useEffect(() => {
+    if(file)return;
     mountedRef.current = true;
     fetchCourse();
 
@@ -82,9 +93,9 @@ function Course() {
       mountedRef.current = false;
       cancelRequest(`/api/enroll-course?courseId=${courseId}`);
     };
-  }, [courseId, fetchCourse]);
+  }, [courseId, fetchCourse,!!file]);
 
-  if (loading) {
+  if (loading && !file) {
     return (
       <div className="flex flex-col items-center justify-center h-screen bg-background text-foreground">
         <div className="relative mb-4">
@@ -186,7 +197,7 @@ function Course() {
         </Button>
       </div>
 
-      <SelectedChapterIndexContext.Provider value={{ selectedChapterIndex: index, setSelectedChapterIndex }}>
+      <SelectedChapterIndexContext.Provider value={{ selectedChapterIndex: index, setSelectedChapterIndex, fileCourse:file }}>
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" aria-describedby={undefined} onCloseAutoFocus={event=>{
           event.preventDefault();

@@ -1,3 +1,6 @@
+import {garden} from "../../../lib/garden/service.mjs";
+import {database} from "../../../lib/auth/database.mjs";
+import {pythonEnrollment} from "../../../lib/file-courses/service";
 import { courseProgress } from "../../../lib/learning/progress.mjs";
 import { coursesTable, enrollCourseTable, quizzesTable, achievementsTable, usersTable, userActivityTable } from "../../../config/schema";
 import { db } from "../../../config/db";
@@ -90,6 +93,13 @@ export async function GET(req) {
     } catch (err) {
       console.error("[Dashboard] Enrolled courses query failed:", err.message);
       enrolledCourses = [];
+    }
+
+    try {
+      const python=await pythonEnrollment(user.id);
+      if(python)enrolledCourses.unshift(python);
+    } catch {
+      console.error("[Dashboard] Could not load Python enrollment.");
     }
 
     let userCourses = [];
@@ -215,7 +225,9 @@ export async function GET(req) {
       timestamp: activity.createdAt
     }));
 
+    const gardenSummary=await garden(database,user,{action:"home"}).catch(()=>null);
     const dashboardData = {
+      garden:gardenSummary?{reminder:gardenSummary.reminder,stats:gardenSummary.stats,goal:gardenSummary.prefs.weekly_goal,attention:gardenSummary.attention,plan:{due:gardenSummary.plan.due.map(x=>x.concept)},recent:gardenSummary.recent.map(({id,title})=>({id,title}))}:null,
       courses: {
         enrolled: enrolledCourses.map(({courses,enrollCourse})=>({
           enrollCourse,
